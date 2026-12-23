@@ -1,0 +1,101 @@
+{
+  "flights": [
+    {
+      "id": "14",
+      "identity": {"carrier": "ON", "number": "412", "origin": "MAO", "destination": "GRU", "date": "2026-06-14"},
+      "originZone": "America/Manaus",
+      "destinationZone": "America/Sao_Paulo",
+      "claim": {"kind": "arrival_delay", "value": 30, "source": "claim-14"},
+      "connection": {"leg": "ON 813 / GRU → REC / 2026-06-15", "source": "itinerary-14"}
+    },
+    {
+      "id": "15",
+      "identity": {"carrier": "ON", "number": "412", "origin": "MAO", "destination": "GRU", "date": "2026-06-15"},
+      "originZone": "America/Manaus",
+      "destinationZone": "America/Sao_Paulo",
+      "claim": {"kind": "operated", "value": true, "source": "claim-15"},
+      "connection": null
+    }
+  ],
+  "sources": [
+    {"id": "claim-14", "label": ["Alegação fictícia de atraso, viagem de 14 de junho", "Fictional delay claim for the June 14 trip"]},
+    {"id": "itinerary-14", "label": ["Itinerário fictício com conexão ON 813, GRU → REC, em 15 de junho", "Fictional itinerary with ON 813 connection, GRU → REC, on June 15"]},
+    {"id": "met-mao-14", "label": ["Observação meteorológica fictícia de Manaus em 14 de junho", "Fictional weather observation in Manaus on June 14"]},
+    {"id": "sch-out-14", "label": ["Horário previsto de partida fictício da viagem de 14 de junho", "Fictional scheduled departure record for the June 14 trip"]},
+    {"id": "met-gru-14", "label": ["Observação meteorológica fictícia de Guarulhos em 15 de junho", "Fictional weather observation in Guarulhos on June 15"]},
+    {"id": "sch-in-14", "label": ["Horário de chegada ao portão previsto fictício da viagem de 14 de junho", "Fictional scheduled gate arrival record for the June 14 trip"]},
+    {"id": "conn-out-14", "label": ["Registro fictício de saída do portão do voo de conexão ON 813", "Fictional gate departure record for connecting flight ON 813"]},
+    {"id": "actual-in-14", "label": ["Registro fictício de chegada ao portão da viagem de 14 de junho", "Fictional actual gate arrival record for the June 14 trip"]},
+    {"id": "claim-15", "label": ["Alegação fictícia de operação, viagem de 15 de junho", "Fictional claim of operation for the June 15 trip"]},
+    {"id": "rot-15", "label": ["Registro fictício de alocação e chegada anterior da aeronave vinculada à viagem de 15 de junho", "Fictional assignment and prior arrival record for the aircraft linked to the June 15 trip"]},
+    {"id": "cancel-15", "label": ["Registro operacional fictício de cancelamento da viagem de 15 de junho", "Fictional operational cancellation record for the June 15 trip"]},
+    {"id": "met-mao-15", "label": ["Observação meteorológica fictícia de Manaus em 15 de junho", "Fictional weather observation in Manaus on June 15"]},
+    {"id": "sch-out-15", "label": ["Horário previsto de partida fictício da viagem de 15 de junho", "Fictional scheduled departure record for the June 15 trip"]},
+    {"id": "met-gru-15", "label": ["Observação meteorológica fictícia de Guarulhos em 16 de junho", "Fictional weather observation in Guarulhos on June 16"]},
+    {"id": "sch-in-15", "label": ["Horário de chegada ao portão previsto fictício da viagem de 15 de junho", "Fictional scheduled gate arrival record for the June 15 trip"]}
+  ],
+  "records": [
+    {
+      "kind": "weather", "flight": {"carrier": "ON", "number": "412", "origin": "MAO", "destination": "GRU", "date": "2026-06-14"},
+      "airport": "MAO", "local": "2026-06-14T23:05:00-04:00", "zone": "America/Manaus", "source": "met-mao-14",
+      "label": ["Tempestade observada na origem", "Thunderstorm observed at origin"]
+    },
+    {
+      "kind": "departure_scheduled", "flight": {"carrier": "ON", "number": "412", "origin": "MAO", "destination": "GRU", "date": "2026-06-14"},
+      "airport": "MAO", "local": "2026-06-14T23:30:00-04:00", "zone": "America/Manaus", "source": "sch-out-14",
+      "label": ["Partida prevista", "Scheduled departure"]
+    },
+    {
+      "kind": "weather", "flight": {"carrier": "ON", "number": "412", "origin": "MAO", "destination": "GRU", "date": "2026-06-14"},
+      "airport": "GRU", "local": "2026-06-15T04:00:00-03:00", "zone": "America/Sao_Paulo", "source": "met-gru-14",
+      "label": ["Tempo claro observado no destino", "Clear weather observed at destination"]
+    },
+    {
+      "kind": "arrival_scheduled", "flight": {"carrier": "ON", "number": "412", "origin": "MAO", "destination": "GRU", "date": "2026-06-14"},
+      "airport": "GRU", "local": "2026-06-15T04:20:00-03:00", "zone": "America/Sao_Paulo", "source": "sch-in-14",
+      "label": ["Chegada prevista ao portão", "Scheduled gate arrival"]
+    },
+    {
+      "kind": "connection_departure", "flight": {"carrier": "ON", "number": "412", "origin": "MAO", "destination": "GRU", "date": "2026-06-14"},
+      "airport": "GRU", "local": "2026-06-15T05:30:00-03:00", "zone": "America/Sao_Paulo", "source": "conn-out-14",
+      "label": ["Conexão ON 813 sai do portão", "Connection ON 813 leaves the gate"],
+      "leg": "ON 813 / GRU → REC / 2026-06-15"
+    },
+    {
+      "kind": "arrival_actual", "flight": {"carrier": "ON", "number": "412", "origin": "MAO", "destination": "GRU", "date": "2026-06-14"},
+      "airport": "GRU", "local": "2026-06-15T05:55:00-03:00", "zone": "America/Sao_Paulo", "source": "actual-in-14",
+      "label": ["Chegada efetiva ao portão", "Actual gate arrival"]
+    },
+    {
+      "kind": "rotation", "flight": {"carrier": "ON", "number": "412", "origin": "MAO", "destination": "GRU", "date": "2026-06-15"},
+      "airport": "MAO", "local": "2026-06-15T21:50:00-04:00", "zone": "America/Manaus", "source": "rot-15",
+      "label": ["Aeronave fictícia DEMO-01 chega de BSB no voo anterior ON 309", "Fictional aircraft DEMO-01 arrives from BSB on prior flight ON 309"],
+      "aircraft": "DEMO-01", "previousLeg": "ON 309 / BSB → MAO / 2026-06-15"
+    },
+    {
+      "kind": "cancellation", "flight": {"carrier": "ON", "number": "412", "origin": "MAO", "destination": "GRU", "date": "2026-06-15"},
+      "airport": "MAO", "local": "2026-06-15T22:55:00-04:00", "zone": "America/Manaus", "source": "cancel-15",
+      "label": ["Cancelamento registrado", "Cancellation recorded"]
+    },
+    {
+      "kind": "weather", "flight": {"carrier": "ON", "number": "412", "origin": "MAO", "destination": "GRU", "date": "2026-06-15"},
+      "airport": "MAO", "local": "2026-06-15T23:05:00-04:00", "zone": "America/Manaus", "source": "met-mao-15",
+      "label": ["Chuva fraca observada na origem", "Light rain observed at origin"]
+    },
+    {
+      "kind": "departure_scheduled", "flight": {"carrier": "ON", "number": "412", "origin": "MAO", "destination": "GRU", "date": "2026-06-15"},
+      "airport": "MAO", "local": "2026-06-15T23:30:00-04:00", "zone": "America/Manaus", "source": "sch-out-15",
+      "label": ["Partida prevista", "Scheduled departure"]
+    },
+    {
+      "kind": "weather", "flight": {"carrier": "ON", "number": "412", "origin": "MAO", "destination": "GRU", "date": "2026-06-15"},
+      "airport": "GRU", "local": "2026-06-16T04:00:00-03:00", "zone": "America/Sao_Paulo", "source": "met-gru-15",
+      "label": ["Neblina observada no destino", "Fog observed at destination"]
+    },
+    {
+      "kind": "arrival_scheduled", "flight": {"carrier": "ON", "number": "412", "origin": "MAO", "destination": "GRU", "date": "2026-06-15"},
+      "airport": "GRU", "local": "2026-06-16T04:20:00-03:00", "zone": "America/Sao_Paulo", "source": "sch-in-15",
+      "label": ["Chegada prevista ao portão", "Scheduled gate arrival"]
+    }
+  ]
+}
