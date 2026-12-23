@@ -42,7 +42,9 @@ function App(){
   const trip=trips[index]
   useEffect(()=>{document.documentElement.lang=lang?'en':'pt-BR'},[lang])
   useEffect(()=>{
-    fetch('./cases.json',{cache:'no-store'}).then(r=>{
+    const integrity=document.querySelector<HTMLMetaElement>('meta[name=examples]')?.content
+    if(!integrity){fail(true);return}
+    fetch('./cases.json',{cache:'no-store',integrity}).then(r=>{
       if(!r.ok)throw Error()
       return r.json()
     }).then(data=>{
@@ -68,11 +70,11 @@ function App(){
   const date=(i:number)=>lang?'June '+(14+i):14+i+' de junho'
   const summary=(c:Trip)=>c.status==='cancelled'?t('Voo cancelado','Flight cancelled'):t('Chegada com '+c.delay+' min de atraso','Arrival delayed by '+c.delay+' min')
   const cause=t('Causa indeterminada','Cause undetermined')
-  const gap=trip?.rotation?t('Há registro da rotação, mas falta um documento que estabeleça a causa.','Rotation is documented, but no record establishes the cause.'):t('Falta a rotação da aeronave. Solicite o registro do trecho anterior.','Aircraft rotation is missing. Request the previous leg record.')
+  const gap=trip?.rotation?t('O registro de alocação e a chegada anterior indicam a aeronave prevista. O cancelamento não comprova uso efetivo.','The assignment and prior arrival identify the planned aircraft. Cancellation does not prove actual use.'):t('Falta a rotação da aeronave. Solicite o registro do trecho anterior.','Aircraft rotation is missing. Request the previous leg record.')
   const impact=trip?.connection==null?'':t('A conexão partiu '+(-trip.connection)+' min antes da chegada.','The connection departed '+(-trip.connection)+' min before arrival.')
   const note=t('O clima observado não comprova a causa. A equipe jurídica decide se precisa de mais provas.','Weather observations cannot establish cause. The legal team decides whether more evidence is needed.')
   function download(){
-    const report={schemaVersion:'1.0',synthetic:true,language:lang?'en':'pt-BR',method:'rules',textOrder:['pt-BR','en'],
+    const report={schemaVersion:'1.0',appVersion:'2.1',synthetic:true,language:lang?'en':'pt-BR',method:'rules',textOrder:['pt-BR','en'],
       finding:summary(trip),impact,cause,gap,note,trip}
     const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))
     const a=document.createElement('a')
@@ -103,7 +105,7 @@ function App(){
         <b>{date(i)}{lang?', ':' de '}2026</b><span>{i?t('Cancelamento e rotação','Cancellation and rotation'):t('Atraso e conexão','Delay and connection')}</span><span>↗</span></button>)}
       </section>
       <details><summary>{t('Método, privacidade e limites','Method, privacy and limits')}</summary>
-        <p>{t('No histórico, filtre a rota, selecione uma partida e abra a fonte de cada horário. A comparação de hipóteses é opcional. O site usa um recorte pré-calculado, sem consulta ao vivo. O coletor Python local reproduz o cruzamento. As simulações usam dados fictícios separados. Sem cadastro, envio de documentos ou histórico salvo pelo aplicativo.','In the archive, filter the route, select a departure and open the source for each time. Claim comparison is optional. The site uses a precomputed snapshot. The local Python collector reproduces the match. Simulations use separate fictional data. No live lookup, accounts, uploads or app history.')}</p>
+        <p>{t('No histórico, filtre a rota, selecione uma partida e abra a fonte de cada horário. Compare uma hipótese fictícia e registre qual prova solicitar. Corrija ou retire a escolha antes de exportar. O site usa um recorte pré-calculado, sem consulta ao vivo. O coletor Python local reproduz o cruzamento. As simulações usam dados fictícios separados. Sem cadastro, envio de documentos ou histórico salvo pelo aplicativo.','In the archive, filter the route, select a departure and open the source for each time. Compare a fictional claim and record which evidence to request. Correct or withdraw the choice before export. The site uses a precomputed snapshot. The local Python collector reproduces the match. Simulations use separate fictional data. No live lookup, accounts, uploads or app history.')}</p>
         <p>{note}</p><a href={repo+'/blob/main/CASE.md'}>{t('Testes e resultados','Tests and results')}</a>
       </details>
     </>:<>
@@ -132,7 +134,7 @@ function App(){
         <details><summary>{t('Conferir fontes','Check sources')}</summary>
           {Object.entries(trip.sources).map(([id,v])=><p key={id}>{id} · {v[lang]}</p>)}</details>
         <h3>{t('Cobertura','Coverage')} · {trip.coverage}/5</h3>
-        <p>{t('Petição, operação, clima na origem e no destino','Claim, operations, origin and destination weather')}{trip.rotation?t(' e rotação.',' and rotation.'):'.'}</p>
+        <p>{t('Petição, operação, clima na origem e no destino','Claim, operations, origin and destination weather')}{trip.rotation?t(' e alocação prevista.',' and planned assignment.'):'.'}</p>
         <h3><mark>{cause}</mark></h3><p>{gap} {note}</p>
         <button onClick={download}>{t('Baixar relatório','Download report')} · JSON ↓</button>
         <div role="status">{sent?t('Relatório gerado. Revise antes de compartilhar.','Report generated. Review before sharing.'):''}</div>
@@ -140,7 +142,7 @@ function App(){
     </>}
     </main>
     <footer><div className="bar"/><b>Maria Beatriz Paschoal</b>
-      <span>{page==='work'?t('Dados sintéticos','Synthetic data'):page==='real'?'ANAC · NOAA':t('Histórico e simulações','Archive and simulations')} · v2.0</span>
+      <span>{page==='work'?t('Dados sintéticos','Synthetic data'):page==='real'?'ANAC · NOAA':t('Histórico e simulações','Archive and simulations')} · v2.1</span>
       <a href={repo}>{t('Código','Code')}</a><a href="./licenses.txt">{t('Licenças','Licenses')}</a><a href={repo+'/blob/main/CREDITS.md'}>{t('Créditos','Credits')}</a>
     </footer>
   </>

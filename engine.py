@@ -10,6 +10,11 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 CASES_PATH = Path(__file__).with_name("cases.json")
 WEATHER_WINDOW = timedelta(minutes=60)
+ROTATION_AIRPORT_ZONES = {
+    "BSB": "America/Sao_Paulo",
+    "GRU": "America/Sao_Paulo",
+    "MAO": "America/Manaus",
+}
 ORIGIN_EVENTS = {"departure_scheduled", "cancellation", "rotation"}
 DESTINATION_EVENTS = {"arrival_scheduled", "arrival_actual", "connection_departure"}
 EVENT_KINDS = ORIGIN_EVENTS | DESTINATION_EVENTS | {"weather"}
@@ -101,17 +106,25 @@ def require_event(raw, sources):
     elif kind == "rotation":
         event["aircraft"] = require_text(raw.get("aircraft"), "aircraft reference")
         event["previousLeg"] = require_text(raw.get("previousLeg"), "previous flight leg")
+        event["previousFlight"] = raw.get("previousFlight")
+        departure = raw.get("previousDeparture")
+        event["previousDeparture"] = (
+            {"local": departure.get("local"), "zone": departure.get("zone")}
+            if isinstance(departure, dict) else None
+        )
     return event, instant
 
 
 def collect_sources(entries):
     sources = {}
+    roles = {}
     for entry in entries:
         source_id = require_text(entry.get("id"), "source ID")
         if source_id in sources:
             raise ValueError(f"Duplicate source ID {source_id}")
         sources[source_id] = require_labels(entry.get("label"))
-    return sources
+        roles[source_id] = entry.get("role")
+    return sources, roles
 
 
 def minutes(delta):
@@ -144,7 +157,58 @@ def contradiction(claim, arrival, cancellation):
     ], False
 
 
-def compile_flight(spec, identity, candidates, sources):
+def assess_rotation(assignment, rotation, identity, origin_zone, cutoff, source_roles, used_sources):
+    if assignment is None or rotation is None:
+        return None, "rotation_missing_corroboration"
+    event, arrival = rotation
+    try:
+        source = require_source(assignment.get("source"), source_roles)
+        assigned_flight = FlightIdentity(**assignment["flight"])
+        assigned_prior = FlightIdentity(**assignment["previousFlight"])
+        prior = FlightIdentity(**event["previousFlight"])
+        prior_departure = event["previousDeparture"]
+        departure = normalize_time(prior_departure["local"], prior_departure["zone"])
+        allocation = normalize_time(assignment.get("local"), assignment.get("zone"))
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return None, "rotation_invalid_evidence"
+
+    previous_label = f"{prior.carrier} {prior.number} / {prior.origin} → {prior.destination} / {prior.date}"
+    if (
+        source in used_sources
+        or source_roles[source] != "planned_rotation_assignment"
+        or source_roles[event["source"]] != "prior_aircraft_arrival"
+    ):
+        return None, "rotation_nonindependent_source"
+    if (
+        assigned_flight != identity
+        or assigned_prior != prior
+        or prior == identity
+        or prior.destination != identity.origin
+        or assignment.get("aircraft") != event["aircraft"]
+        or event["previousLeg"] != previous_label
+        or ROTATION_AIRPORT_ZONES.get(prior.origin) != prior_departure["zone"]
+        or prior_departure["local"][:10] != prior.date
+        or assignment.get("zone") != origin_zone
+    ):
+        return None, "rotation_identity_conflict"
+    if not departure < arrival < cutoff or allocation >= cutoff:
+        return None, "rotation_chronology_conflict"
+
+    return {
+        "status": "planned_assignment",
+        "aircraft": event["aircraft"],
+        "previousFlight": asdict(prior),
+        "previousDepartureUtc": departure.isoformat().replace("+00:00", "Z"),
+        "plannedAssignment": {
+            "local": assignment["local"],
+            "zone": assignment["zone"],
+            "source": source,
+        },
+        "priorArrivalSource": event["source"],
+    }, None
+
+
+def compile_flight(spec, identity, candidates, sources, source_roles, used_sources):
     origin_zone = require_text(spec.get("originZone"), "origin zone")
     destination_zone = require_text(spec.get("destinationZone"), "destination zone")
     zone(origin_zone)
@@ -206,10 +270,19 @@ def compile_flight(spec, identity, candidates, sources):
         raise ValueError(f"Arrival and cancellation coexist for flight {spec['id']}")
     rotation = fixed.get("rotation")
     observed_outcome = arrived or cancelled
-    if rotation and observed_outcome and rotation[1] > observed_outcome[1]:
-        excluded.append({"source": rotation[0]["source"], "reason": "rotation_after_operation"})
+    # The fixture has no observed departure for the investigated flight.
+    rotation_cutoff = min(departure, observed_outcome[1]) if observed_outcome else departure
+    rotation_evidence, rotation_reason = assess_rotation(
+        spec.get("rotationAssignment"), rotation, identity, origin_zone, rotation_cutoff,
+        source_roles, used_sources,
+    )
+    if rotation and rotation_evidence is None:
+        excluded.append({"source": rotation[0]["source"], "reason": rotation_reason})
         del fixed["rotation"]
-        rotation = None
+    rotation_sources = (
+        [rotation_evidence["plannedAssignment"]["source"], rotation_evidence["priorArrivalSource"]]
+        if rotation_evidence else []
+    )
     connecting_departure = fixed.get("connection_departure")
 
     delay = minutes(arrived[1] - planned_arrival) if arrived else None
@@ -220,6 +293,7 @@ def compile_flight(spec, identity, candidates, sources):
     basis = list(dict.fromkeys([
         claim_source,
         *([itinerary_source] if itinerary is not None else []),
+        *rotation_sources,
         *(event["source"] for event in events),
     ]))
     coverage_basis = {
@@ -227,7 +301,7 @@ def compile_flight(spec, identity, candidates, sources):
         "operation": [observed_outcome[0]["source"]] if observed_outcome else [],
         "origin_weather": [event["source"] for event, _ in weather[identity.origin]],
         "destination_weather": [event["source"] for event, _ in weather[identity.destination]],
-        "rotation": [rotation[0]["source"]] if rotation else [],
+        "rotation": rotation_sources,
     }
     gaps = [category for category, ids in coverage_basis.items() if not ids]
     coverage = len(coverage_basis) - len(gaps)
@@ -236,6 +310,7 @@ def compile_flight(spec, identity, candidates, sources):
         "delay": [fixed["arrival_scheduled"][0]["source"], arrived[0]["source"]] if arrived else [],
         "connection": [itinerary_source, arrived[0]["source"], connecting_departure[0]["source"]] if connection is not None else [],
         "contradiction": [claim_source],
+        "rotation": rotation_sources,
     }
     if disagrees:
         findings["contradiction"].extend(findings["delay"] if claim["kind"] == "arrival_delay" else [cancelled[0]["source"]])
@@ -256,7 +331,8 @@ def compile_flight(spec, identity, candidates, sources):
         "findings": findings,
         "delay": delay,
         "connection": connection,
-        "rotation": bool(rotation),
+        "rotation": bool(rotation_evidence),
+        "rotationEvidence": rotation_evidence,
         "coverage": coverage,
         "coverageBasis": coverage_basis,
         "gaps": gaps,
@@ -271,9 +347,10 @@ def compile_flight(spec, identity, candidates, sources):
 def build(path=CASES_PATH):
     """Build the report atomically, using the complete operating-flight key."""
     data = json.loads(Path(path).read_text(encoding="utf-8"))
-    sources = collect_sources(data["sources"])
+    sources, source_roles = collect_sources(data["sources"])
     flights = {}
     ids = set()
+    used_sources = set()
     for spec in data["flights"]:
         identity = FlightIdentity(**spec["identity"])
         case_id = require_text(spec.get("id"), "case ID")
@@ -281,12 +358,16 @@ def build(path=CASES_PATH):
             raise ValueError("Duplicate flight or case identity")
         flights[identity] = spec
         ids.add(case_id)
+        used_sources.add(require_source(spec["claim"].get("source"), sources))
+        if spec["connection"] is not None:
+            used_sources.add(require_source(spec["connection"].get("source"), sources))
 
     candidates = defaultdict(list)
     seen = set()
     for record in data["records"]:
         identity = FlightIdentity(**record["flight"])
         event, instant = require_event(record, sources)
+        used_sources.add(event["source"])
         signature = (identity, event["kind"], event["airport"], instant, event.get("leg"), event["source"])
         if signature in seen:
             raise ValueError(f"Duplicate record from source {event['source']}")
@@ -295,6 +376,6 @@ def build(path=CASES_PATH):
             candidates[identity].append((event, instant))
 
     return [
-        compile_flight(spec, identity, candidates[identity], sources)
+        compile_flight(spec, identity, candidates[identity], sources, source_roles, used_sources)
         for identity, spec in flights.items()
     ]

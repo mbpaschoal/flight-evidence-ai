@@ -35,8 +35,14 @@ EXPECTED_FINDINGS = {
         "connection": ["itinerary-14", "actual-in-14", "conn-out-14"],
         "contradiction": ["claim-14", "sch-in-14", "actual-in-14"],
         "delay": ["sch-in-14", "actual-in-14"],
+        "rotation": [],
     },
-    "15": {"connection": [], "contradiction": ["claim-15", "cancel-15"], "delay": []},
+    "15": {
+        "connection": [],
+        "contradiction": ["claim-15", "cancel-15"],
+        "delay": [],
+        "rotation": ["allocation-15", "rot-15"],
+    },
 }
 
 
@@ -134,7 +140,10 @@ class FlightAcceptance(unittest.TestCase):
                 self.assertEqual(report["findings"], EXPECTED_FINDINGS[report["id"]])
                 for supporting_sources in report["findings"].values():
                     self.assertTrue(set(supporting_sources).issubset(report["basis"]))
-                self.assertEqual(report["coverageBasis"]["rotation"], ["rot-15"] if report["rotation"] else [])
+                self.assertCountEqual(
+                    report["coverageBasis"]["rotation"],
+                    ["allocation-15", "rot-15"] if report["rotation"] else [],
+                )
                 self.assertEqual("rotation" in report["gaps"], not report["rotation"])
                 self.assertIn("causation", report["gaps"])
                 for event in report["events"]:

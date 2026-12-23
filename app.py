@@ -17,9 +17,17 @@ app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=['localhost', '127.0.0.1'])
 
 
-@app.get('/cases.json')
 def reports():
     return {'schemaVersion': '1.0', 'synthetic': True, 'cases': build()}
+
+
+def simulation_bytes():
+    return json.dumps(reports(), ensure_ascii=False, indent=2).encode()
+
+
+@app.get('/cases.json')
+def simulations():
+    return Response(content=simulation_bytes(), media_type='application/json')
 
 
 @app.get('/archive.json')
@@ -39,11 +47,13 @@ if __name__ == '__main__':
     data = archive_bytes()
     (DIST / 'archive.json').write_bytes(data)
     digest = base64.b64encode(hashlib.sha256(data).digest()).decode()
-    html = (ROOT / 'public/index.html').read_text(encoding='utf8')
+    examples = simulation_bytes()
+    checksum = base64.b64encode(hashlib.sha256(examples).digest()).decode()
+    html = (ROOT / 'public/index.html').read_text(encoding='utf8').replace('SIM_DIGEST', checksum)
     (DIST / 'index.html').write_text(html.replace('ARCHIVE_DIGEST', digest), encoding='utf8')
     for name in ('style.css', 'mark.svg'):
         copyfile(ROOT / 'public' / name, DIST / name)
-    (DIST / 'cases.json').write_text(json.dumps(reports(), ensure_ascii=False, indent=2), encoding='utf8')
+    (DIST / 'cases.json').write_bytes(examples)
     (DIST / '.nojekyll').touch()
 else:
     app.mount('/', StaticFiles(directory=DIST, html=True))

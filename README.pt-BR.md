@@ -1,10 +1,14 @@
-# Flight Evidence AI 2.0
+# Flight Evidence AI 2.1
 
 [English](README.md) · [Abrir demonstração](https://mbpaschoal.github.io/flight-evidence-ai/) · [Vídeo sem áudio](docs/demo.webm) · [Caso e transcrição](CASE.md) · [Créditos](CREDITS.md)
 
 ## Consulte o histórico de janeiro de 2024
 
 Abra **Voos reais**. O voo inicial, TAM 3567 de 11 de janeiro, chegou a Guarulhos 102 minutos depois do previsto. Selecione a hipótese fictícia de atraso de pelo menos uma hora, abra as fontes da ANAC e da NOAA, alterne para UTC e baixe o relatório JSON. Filtre por cancelamentos ou reinicie para explorar as simulações separadas.
+
+Em **Revisão humana**, escolha uma ação e um motivo e registre a revisão. Você pode corrigir ou retirar o pedido. O relatório mantém as versões anteriores, as linhas de origem e o cálculo original. Antes de baixar, salve ou descarte a edição. Trocar a hipótese sinaliza que a decisão precisa ser revista. Reiniciar ou recarregar apaga o histórico da aba. Nada é enviado à companhia.
+
+Quando o filtro encontra várias partidas, escolha uma delas. O TAM 3561 foi cancelado em 10 de janeiro e operou em 31 de janeiro. O atraso de chegada não se aplica ao cancelamento. [Revisão e comparação](CASE.md) · [Tela de revisão](docs/review.png) · [Estudo agregado de aeronaves](ROTATION.md)
 
 ![Horários e meteorologia da viagem](docs/archive.png)
 

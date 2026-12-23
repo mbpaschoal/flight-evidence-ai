@@ -1,10 +1,14 @@
-# Flight Evidence AI 2.0
+# Flight Evidence AI 2.1
 
 [Português](README.pt-BR.md) · [Open demo](https://mbpaschoal.github.io/flight-evidence-ai/) · [Silent walkthrough](docs/demo.webm) · [Case and transcript](CASE.md) · [Credits](CREDITS.md)
 
 ## Explore the January 2024 archive
 
 Select **Real flights**. The opening flight, TAM 3567 on January 11, reached Guarulhos 102 minutes after the scheduled arrival. Choose the fictional 60-minute hypothesis, inspect each ANAC and NOAA row, switch to UTC and download the JSON report. Filter for cancellations or reset to explore the separate simulations.
+
+In **Human review**, choose a request and a reason, then record the review. Correct it or withdraw it. The report keeps previous entries, source rows and the original calculation. Uncommitted edits must be saved or discarded before download. Changing the claim flags the prior decision for review. Reloading or resetting erases the in-memory journal. Nothing is sent to the airline.
+
+A filter with multiple matching departures requires an explicit choice. For example, TAM 3561 was cancelled on January 10 but operated on January 31. A cancelled flight has no measurable arrival delay. [Review and method comparison](CASE.md) · [Review screenshot](docs/review.png) · [Aggregate aircraft study](ROTATION.md)
 
 ![Historical flight and weather](docs/archive.png)
 

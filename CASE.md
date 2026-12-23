@@ -1,4 +1,4 @@
-# Flight Evidence AI 2.0 · Manaus ↔ Guarulhos
+# Flight Evidence AI 2.1 · Manaus ↔ Guarulhos
 
 [Demo](https://mbpaschoal.github.io/flight-evidence-ai/) · [Video](docs/demo.webm) · [Desktop](docs/archive.png) · [Mobile](docs/mobile-archive.png) · [Sources](sources.json) · [Credits](CREDITS.md)
 
@@ -6,7 +6,7 @@
 
 Abra Voos reais e selecione a hipótese fictícia de chegada pelo menos uma hora depois do previsto. No dia 11/01/2024, o TAM 3567 de Manaus para Guarulhos tinha chegada prevista às 06h45 e registrada às 08h27, hora de Brasília. A linha 69341 do VRA sustenta a diferença de 102 minutos. O registro não identifica aqui o instante de abertura da porta do avião.
 
-Abra a observação de Manaus, linha 249 da NOAA. Às 06h UTC, a estação registrou 26 °C e vento de 1,5 m/s. A linha 271 em Guarulhos registrou 24 °C e 1,5 m/s às 10h UTC. A linha do tempo alterna entre UTC e a hora local de cada aeroporto. Baixe o JSON e filtre por cancelamentos. A situação vem da ANAC. Sem hora de cancelamento na base, a interface preserva essa lacuna. Não há dados de rotação ou do passageiro. A causa permanece indeterminada.
+Abra a observação de Manaus, linha 249 da NOAA. Às 06h UTC, a estação registrou 26 °C e vento de 1,5 m/s. A linha 271 em Guarulhos registrou 24 °C e 1,5 m/s às 10h UTC. A linha do tempo alterna entre UTC e a hora local de cada aeroporto. Registre a solicitação de justificativa por falta de prova. Corrija a escolha para pedir alocação e trecho anterior. Expanda o histórico, baixe o JSON e filtre por cancelamentos. No TAM 3561 de 10/01, o atraso de chegada não se aplica. A situação vem da ANAC. Sem hora de cancelamento na base, a interface preserva essa lacuna. Não há dados de rotação ou do passageiro. A causa permanece indeterminada.
 
 O vídeo então abre Simulações, confere uma fonte, muda para UTC e baixa o relatório fictício do dia 14. Mostra o cancelamento do dia 15, troca para inglês e reinicia.
 
@@ -14,7 +14,24 @@ O vídeo então abre Simulações, confere uma fonte, muda para UTC e baixa o re
 
 Open Real flights and select the fictional one-hour delay claim. On January 11, 2024, TAM 3567 from Manaus to Guarulhos was due at 06:45 and arrived at 08:27 Brasilia time. ANAC row 69341 supports a 102-minute difference. It does not specify a door-opening event.
 
-Open the Manaus observation. NOAA row 249 reports 26 °C and 1.5 m/s wind at 06:00 UTC. Guarulhos row 271 reports 24 °C and 1.5 m/s at 10:00 UTC. Switch to UTC, download the report and filter for cancellations. ANAC gives status without a cancellation timestamp. Rotation and passenger history are missing. Cause remains undetermined. The second part opens Simulations, checks a source, switches to UTC, exports June 14, shows the June 15 cancellation, switches language and resets.
+Open the Manaus observation. NOAA row 249 reports 26 °C and 1.5 m/s wind at 06:00 UTC. Guarulhos row 271 reports 24 °C and 1.5 m/s at 10:00 UTC. Switch to UTC. Record an airline explanation request for missing evidence. Correct the request to assignment and prior leg. Expand the history, download the report and filter for cancellations. An arrival delay is inapplicable to the cancelled January 10 TAM 3561. ANAC gives status without a cancellation timestamp. Rotation and passenger history are missing. Cause remains undetermined. The second part opens Simulations, checks a source, switches to UTC, exports June 14, shows the June 15 cancellation, switches language and resets.
+
+## Revisão e contraprovas · Review and counterexamples
+
+[Desktop](docs/review.png) · [Mobile](docs/mobile-review.png) · [Independent requests](test_depth.py) · [Movement study](ROTATION.md)
+
+|Nine simulated requests / Nove pedidos simulados|Correct links / Acertos|Wrong links / Erros|Abstentions / Sem vínculo|
+|---|---:|---:|---:|
+|First carrier, number and route match / Primeira ocorrência|3|5|1|
+|Unique match with local day and DI / Chave completa única|5|0|4|
+
+O QA fixou nove consultas novas sobre o mesmo arquivo, cinco com linha esperada e quatro sem correspondência. Na ordem do arquivo, retornar o primeiro voo de uma rota mistura dias e ignora o DI. A consulta exata só retorna um vínculo único. Alterar a data do GLO 9915 de 06 para 07/01 muda o resultado para ausência. A tela exige seleção explícita quando filtros combinam várias partidas. O teste compara as duas regras em Python e não mede tempo de uma equipe nem erro real de mercado.
+
+The same nine new QA requests targeted five known rows and four missing matches. File order can select the wrong service day. Exact matching abstains on missing or duplicate keys. GLO 9915 matches January 6 locally, not January 7. The browser separately requires selecting a departure when multiple flights match. The Python comparison measures lookup behavior on this challenge set only.
+
+Use the report as a review aid. Check operator and ticket for codeshares. Obtain the carrier’s account and supporting operational records for suspected aircraft, weather or airport restrictions. An observation does not rule out alternative explanations. Keep communication time, recorded flight events and source retrieval dates separate.
+
+A equipe deve conferir operadora e bilhete em compartilhamento de voos. Para avaliar restrição operacional, meteorológica ou de aeronave, peça a justificativa da companhia e o registro correspondente. Horário de comunicação ao passageiro, ocorrência operacional e data de coleta são marcos diferentes. O relatório não resolve responsabilidade.
 
 ## Reproducibility · Reprodutibilidade
 
@@ -27,7 +44,7 @@ Open the Manaus observation. NOAA row 249 reports 26 °C and 1.5 m/s wind at 06:
 |NOAA unexpected / missing · indevidos / ausentes|0/638 · 0/638|
 |Distinct station rows · boletins distintos|592|
 |Accepted temperature / wind · temperatura / vento válidos|637/638 · 638/638|
-|Python with original files · com originais|30/30|
+|Python with original files · com originais|42/42|
 
 A chave combina operadora ICAO, número literal, DI, trecho e data local da partida prevista. Todos os horários do VRA são interpretados em Brasília. GLO 9915 em 07/01 às 00h05 corresponde a 06/01 às 23h05 em Manaus. O algoritmo procura a observação FM-15 ou FM-16 mais próxima em até 60 minutos de cada marco previsto, pela estação correspondente. Empate favorece o horário anterior. Duas observações no mesmo instante vencedor geram lacuna. Temperatura e velocidade do vento em décimos são divididas por dez. Apenas indicadores individuais 1 e 5 são aceitos. O código 9999 é ausente. No TAM 3297 de 08/01, a temperatura da origem tem indicador 2 e fica em branco.
 
@@ -48,7 +65,7 @@ A partida prevista às 23h30 em Manaus ocorre às 03h30 UTC do dia seguinte. Bus
 1. Investigue 14 de junho de 2026. A petição menciona 30 minutos. Abra a fonte meteorológica da origem. Há tempestade em Manaus e tempo claro em Guarulhos. A janela de ±60 minutos em cada aeroporto usa o horário previsto como referência. É uma escolha para o exemplo.
 2. Troque para UTC. Em 15 de junho, a chegada prevista ao portão era 07h20 e a efetiva foi 08h55. A diferença é 95 minutos. A conexão ON 813 saiu às 08h30. A ordem inviabiliza aquela transferência, sem comprovar o itinerário efetivamente seguido pelo passageiro.
 3. Baixe o JSON. A cobertura de 4/5 conta petição, operação e observações dos dois aeroportos. Falta o voo anterior da aeronave. A causa permanece indeterminada.
-4. Escolha a partida de 15 de junho. A alegação de operação contradiz o cancelamento. A rotação está documentada, mas 5/5 mede categorias disponíveis. A causalidade continua em aberto. Mude para inglês e reinicie.
+4. Escolha a partida de 15 de junho. A alegação de operação contradiz o cancelamento. A alocação planejada e a chegada do trecho anterior têm fontes distintas. A cobertura de 5/5 mede categorias disponíveis, sem provar que a aeronave operou o voo cancelado. A causalidade continua em aberto. Mude para inglês e reinicie.
 
 ### Simulations · second part of video
 
@@ -56,7 +73,7 @@ Match operating carrier, flight number, airports and scheduled departure date at
 
 Open June 14, expand the origin weather source and switch to UTC. The ±60 minute window around each scheduled milestone provides local context. A storm at origin and clear skies at destination do not establish cause. The claim says 30 minutes. Scheduled and actual gate arrivals are 07:20 and 08:55 UTC. That is a 95-minute delay. ON 813 left at 08:30, ruling out that transfer. The passenger's eventual journey is unknown.
 
-Download the report. Four of five categories have records, with aircraft rotation missing. Select June 15. A cancellation conflicts with the claim that the flight operated. Rotation is available, yet full coverage of the claim, operation, two weather stations and rotation still leaves cause undetermined. Switch language and reset.
+Download the report. Four of five categories have records, with aircraft rotation missing. Select June 15. A cancellation conflicts with the claim that the flight operated. Separate sources corroborate the planned assignment and previous arrival. Five documented categories establish neither actual use of the aircraft nor cause. Switch language and reset.
 
 ### Synthetic baseline · Medição sintética
 

@@ -14,7 +14,13 @@
       "originZone": "America/Manaus",
       "destinationZone": "America/Sao_Paulo",
       "claim": {"kind": "operated", "value": true, "source": "claim-15"},
-      "connection": null
+      "connection": null,
+      "rotationAssignment": {
+        "source": "allocation-15", "aircraft": "DEMO-01",
+        "flight": {"carrier": "ON", "number": "412", "origin": "MAO", "destination": "GRU", "date": "2026-06-15"},
+        "previousFlight": {"carrier": "ON", "number": "309", "origin": "BSB", "destination": "MAO", "date": "2026-06-15"},
+        "local": "2026-06-15T19:50:00-04:00", "zone": "America/Manaus"
+      }
     }
   ],
   "sources": [
@@ -27,7 +33,8 @@
     {"id": "conn-out-14", "label": ["Registro fictício de saída do portão do voo de conexão ON 813", "Fictional gate departure record for connecting flight ON 813"]},
     {"id": "actual-in-14", "label": ["Registro fictício de chegada ao portão da viagem de 14 de junho", "Fictional actual gate arrival record for the June 14 trip"]},
     {"id": "claim-15", "label": ["Alegação fictícia de operação, viagem de 15 de junho", "Fictional claim of operation for the June 15 trip"]},
-    {"id": "rot-15", "label": ["Registro fictício de alocação e chegada anterior da aeronave vinculada à viagem de 15 de junho", "Fictional assignment and prior arrival record for the aircraft linked to the June 15 trip"]},
+    {"id": "allocation-15", "role": "planned_rotation_assignment", "label": ["Registro fictício de alocação planejada da DEMO-01 ao ON 412 de 15 de junho", "Fictional record of DEMO-01's planned assignment to the June 15 ON 412"]},
+    {"id": "rot-15", "role": "prior_aircraft_arrival", "label": ["Registro fictício de chegada ao portão da DEMO-01 em Manaus no ON 309", "Fictional Manaus gate arrival record for DEMO-01 on ON 309"]},
     {"id": "cancel-15", "label": ["Registro operacional fictício de cancelamento da viagem de 15 de junho", "Fictional operational cancellation record for the June 15 trip"]},
     {"id": "met-mao-15", "label": ["Observação meteorológica fictícia de Manaus em 15 de junho", "Fictional weather observation in Manaus on June 15"]},
     {"id": "sch-out-15", "label": ["Horário previsto de partida fictício da viagem de 15 de junho", "Fictional scheduled departure record for the June 15 trip"]},
@@ -70,7 +77,9 @@
       "kind": "rotation", "flight": {"carrier": "ON", "number": "412", "origin": "MAO", "destination": "GRU", "date": "2026-06-15"},
       "airport": "MAO", "local": "2026-06-15T21:50:00-04:00", "zone": "America/Manaus", "source": "rot-15",
       "label": ["Aeronave fictícia DEMO-01 chega de BSB no voo anterior ON 309", "Fictional aircraft DEMO-01 arrives from BSB on prior flight ON 309"],
-      "aircraft": "DEMO-01", "previousLeg": "ON 309 / BSB → MAO / 2026-06-15"
+      "aircraft": "DEMO-01", "previousLeg": "ON 309 / BSB → MAO / 2026-06-15",
+      "previousFlight": {"carrier": "ON", "number": "309", "origin": "BSB", "destination": "MAO", "date": "2026-06-15"},
+      "previousDeparture": {"local": "2026-06-15T19:40:00-03:00", "zone": "America/Sao_Paulo"}
     },
     {
       "kind": "cancellation", "flight": {"carrier": "ON", "number": "412", "origin": "MAO", "destination": "GRU", "date": "2026-06-15"},

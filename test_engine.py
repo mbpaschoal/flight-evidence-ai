@@ -103,6 +103,73 @@ class EngineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Scheduled origin date"):
             self.process()
 
+    def test_cancelled_rotation_describes_planning_and_has_two_sources(self):
+        report = self.process()[1]
+        self.assertEqual(report["status"], "cancelled")
+        self.assertEqual(report["rotationEvidence"]["status"], "planned_assignment")
+        self.assertEqual(report["findings"]["rotation"], ["allocation-15", "rot-15"])
+        self.assertEqual(report["coverageBasis"]["rotation"], report["findings"]["rotation"])
+        self.assertTrue(set(report["findings"]["rotation"]) <= set(report["sources"]))
+
+    def test_rotation_rejects_reused_source_even_if_tagged_as_assignment(self):
+        baseline = self.data
+        for reused in ("claim-15", "met-mao-14"):
+            with self.subTest(source=reused):
+                self.data = copy.deepcopy(baseline)
+                self.data["flights"][1]["rotationAssignment"]["source"] = reused
+                source = next(entry for entry in self.data["sources"] if entry["id"] == reused)
+                source["role"] = "planned_rotation_assignment"
+                report = self.process()[1]
+                self.assertFalse(report["rotation"])
+                self.assertEqual(report["findings"]["rotation"], [])
+                self.assertEqual(report["cause"], "undetermined")
+                self.assertIn({"source": "rot-15", "reason": "rotation_nonindependent_source"}, report["excluded"])
+
+    def test_rotation_rejects_catalog_entry_without_role(self):
+        baseline = self.data
+        for source_id in ("allocation-15", "rot-15"):
+            with self.subTest(source=source_id):
+                self.data = copy.deepcopy(baseline)
+                source = next(entry for entry in self.data["sources"] if entry["id"] == source_id)
+                del source["role"]
+                report = self.process()[1]
+                self.assertFalse(report["rotation"])
+                self.assertEqual(report["findings"]["rotation"], [])
+                self.assertIn("rotation", report["gaps"])
+
+    def test_rotation_fails_closed_when_two_independent_sources_do_not_agree(self):
+        mutations = {
+            "missing": lambda spec, record: spec.pop("rotationAssignment"),
+            "same-source": lambda spec, record: spec["rotationAssignment"].update(source=record["source"]),
+            "aircraft": lambda spec, record: record.update(aircraft="DEMO-02"),
+            "current-flight": lambda spec, record: spec["rotationAssignment"]["flight"].update(date="2026-06-14"),
+            "prior-flight": lambda spec, record: record["previousFlight"].update(number="308"),
+            "airport": lambda spec, record: self.change_prior_airport(spec, record),
+            "inversion": lambda spec, record: record["previousDeparture"].update(local="2026-06-15T23:00:00-03:00"),
+            "overlap": lambda spec, record: record.update(local="2026-06-15T23:10:00-04:00"),
+            "late-allocation": lambda spec, record: spec["rotationAssignment"].update(local="2026-06-15T23:10:00-04:00"),
+        }
+        baseline = self.data
+        for reason, mutate in mutations.items():
+            with self.subTest(reason=reason):
+                self.data = copy.deepcopy(baseline)
+                spec = self.data["flights"][1]
+                prior = next(entry for entry in self.data["records"] if entry["kind"] == "rotation")
+                mutate(spec, prior)
+                report = self.process()[1]
+                self.assertFalse(report["rotation"])
+                self.assertIsNone(report["rotationEvidence"])
+                self.assertEqual(report["findings"]["rotation"], [])
+                self.assertIn("rotation", report["gaps"])
+                self.assertEqual(report["cause"], "undetermined")
+                self.assertNotIn("rotation", {event["kind"] for event in report["events"]})
+
+    @staticmethod
+    def change_prior_airport(spec, record):
+        spec["rotationAssignment"]["previousFlight"]["destination"] = "GRU"
+        record["previousFlight"]["destination"] = "GRU"
+        record["previousLeg"] = "ON 309 / BSB → GRU / 2026-06-15"
+
     def test_local_zone_offset_must_match_and_distinguishes_dst_fold(self):
         self.data["records"][0]["local"] = "2026-06-14T23:05:00-03:00"
         with self.assertRaisesRegex(ValueError, "IANA zone disagree"):

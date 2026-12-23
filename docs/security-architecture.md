@@ -7,3 +7,5 @@ O navegador carrega recursos da própria origem. React exibe texto e o relatóri
 The historical endpoint reads a fixed snapshot checked against the reviewed digest. The browser requests that file with an integrity value from its own page. This detects mismatched releases, but cannot defend against simultaneous replacement of the page and its assets.
 
 O coletor separado só lê três URLs HTTPS fixas ou cópias locais verificadas. Recusa redirecionamento, excesso de tamanho e divergência de SHA-256. O site não recebe endereços nem arquivos do visitante. Alterações de fonte exigem nova conferência antes da publicação.
+
+Version 2.1 adds no public API or dependency. The optional local movement coverage study reads a size- and digest-pinned file and emits counts. The browser checks integrity for both historical and simulated datasets. A report is a local review aid. No external action is authorized by a selection.

@@ -193,3 +193,11 @@ def compile_archive(directory: Path):
             nearest_weather(arrival, *weather[flight["destination"]]),
         ]
     return sorted(flights, key=lambda flight: (flight["date"], flight["id"]))
+
+
+def resolve_leg(flights, carrier, number, origin, destination, date, di):
+    """Return a single exact match or abstain. Date is local to scheduled origin."""
+    fields = ('carrier', 'number', 'origin', 'destination', 'date', 'di')
+    key = (carrier, number, origin, destination, date, di)
+    matches = [leg for leg in flights if tuple(leg[field] for field in fields) == key]
+    return matches[0] if len(matches) == 1 else None

@@ -7,3 +7,7 @@ O aplicativo combina um histórico operacional público sem passageiros e exempl
 The collector contacts ANAC and NOAA storage only when run explicitly. Opening an official CSV link leaves the site and contacts the publisher. Visiting the demo alone does not download raw source files.
 
 Os filtros e a hipótese ficam na aba. A exportação inclui somente o voo selecionado, a comparação, os dados técnicos e as referências. O aplicativo não recebe nomes de passageiros, reservas ou documentos.
+
+Review choices and revisions are held in memory per flight. Only the selected flight’s saved entries are exported. The history is editable session data, not an authenticated audit log. Reset or reload clears it. Corrections do not contact third parties. The separate movement study prints aggregates only.
+
+A revisão usa opções fechadas. Cada correção registrada acrescenta uma entrada ao histórico do voo. Recarregar ou reiniciar apaga as escolhas da sessão. O arquivo baixado permanece no dispositivo. Não há assinatura de autoria ou envio a terceiros.

@@ -1,6 +1,6 @@
 # Credits · Créditos
 
-Flight Evidence AI 2.0 · Maria Beatriz Paschoal, with OpenAI Codex assistance for implementation, tests and documentation. Onda 1.0 and the unchanged [six-band mark](public/mark.svg) belong to the author's portfolio. The airplane, trajectory, interface, synthetic records, code and browser recording were created for this project. No new license is granted for the author's work.
+Flight Evidence AI 2.1 · Maria Beatriz Paschoal, with OpenAI Codex assistance for implementation, tests and documentation. Onda 1.0 and the unchanged [six-band mark](public/mark.svg) belong to the author's portfolio. The airplane, trajectory, interface, synthetic records, code and browser recording were created for this project. No new license is granted for the author's work.
 
 Identidade Onda aprovada por Maria Beatriz Paschoal. O Codex auxiliou na implementação, testes e documentação. Os exemplos ON 412, o traçado e a ilustração são originais deste projeto. A simulação não representa uma companhia ou ocorrência real.
 
@@ -12,6 +12,13 @@ Identidade Onda aprovada por Maria Beatriz Paschoal. O Codex auxiliou na impleme
 - NOAA National Centers for Environmental Information · [Global Hourly / Integrated Surface Database](https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database), 2024 station files [Eduardo Gomes 82111099999](https://noaa-global-hourly-pds.s3.amazonaws.com/2024/82111099999.csv) and [Guarulhos 83075099999](https://noaa-global-hourly-pds.s3.amazonaws.com/2024/83075099999.csv). [NOAA Open Data Dissemination terms](https://registry.opendata.aws/noaa-isd/) permit public reuse. [Station history](https://www.ncei.noaa.gov/pub/data/noaa/isd-history.csv) and [format](https://noaaisd.blob.core.windows.net/noaa-isd/pub/data/noaa/isd-format-document.pdf) informed station and quality checks. Matched selected records, preserved TMP and WND, filtered quality flags and converted units.
 
 O recorte histórico deriva dos três arquivos acima, consultados em 23/12/2026. O projeto converteu os horários da ANAC, calculou diferenças e vinculou temperatura e vento da NOAA por estação e horário previsto. Atribuição e condições originais acompanham o manifesto. A transformação é independente e não representa endosso das fontes.
+
+### 2.1 · Additional sources and design influences
+
+- Agência Nacional de Aviação Civil, Brazil · [Airport movements, January 2024](https://sistemas.anac.gov.br/dadosabertos/Operador%20Aeroportu%C3%A1rio/Dados%20de%20Movimenta%C3%A7%C3%A3o%20Aeroportu%C3%A1rias/2024/Movimentacoes_Aeroportuarias_202401.csv) · [dictionary](https://www.anac.gov.br/acesso-a-informacao/dados-abertos/areas-de-atuacao/operador-aeroportuario/dados-de-movimentacao-aeroportuaria/60-dados-de-movimentacao-aeroportuaria) · [Portaria 1.017](https://pergamum.anac.gov.br/pergamum/vinculos/PA2018-1017.pdf) · [federal open data terms](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm), arts. 2 and 4. Accessed December 23, 2026. Offline matching and aggregate counts only. No registration list or raw movement file is distributed. [Method](ROTATION.md).
+- [OpenRefine contributors, version 3.9.5](https://github.com/OpenRefine/OpenRefine/blob/3.9.5/LICENSE.txt), BSD-3-Clause, [history concept](https://openrefine.org/docs/manual/running). [nycflights13 v1.0.2](https://github.com/tidyverse/nycflights13/blob/v1.0.2/DESCRIPTION), Hadley Wickham, CC0, explicit aircraft identity. [CNJ InfoVOO](https://www.cnj.jus.br/infovoo-reune-dados-de-voos-para-subsidiar-demandas-judiciais-com-setor-aereo/) informed the operational context. Conceptual references only, consulted December 23, 2026. No code, records, templates or branding incorporated.
+
+O estudo RIMA utiliza somente estatísticas derivadas para avaliar a cobertura. O histórico de revisões e a validação de alocação foram implementados para esta demonstração.
 
 ## Distributed · Distribuição
 
