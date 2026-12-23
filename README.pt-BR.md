@@ -1,4 +1,12 @@
-# Flight Evidence AI 2.1
+# Flight Evidence AI · DEMO-01
+
+Duas datas para o mesmo número de voo podem mudar a análise de um atraso. Confira os bilhetes, recupere a fila e teste a decisão da equipe jurídica em dois casos fictícios.
+
+[Abrir a simulação empresarial separada](https://mbpaschoal.github.io/flight-evidence-ai/demo-01/) · [Método, limites e instalação](demo/README.md) · [Créditos](CREDITS.md)
+
+[Estudo e vídeo](demo/CASE.md) · [Versões](CHANGELOG.md) · [Captura](demo/home-390.png) · [English](README.md)
+
+## Consulta histórica 2.1
 
 [English](README.md) · [Abrir demonstração](https://mbpaschoal.github.io/flight-evidence-ai/) · [Vídeo sem áudio](docs/demo.webm) · [Caso e transcrição](CASE.md) · [Créditos](CREDITS.md)
 
@@ -53,5 +61,3 @@ FLIGHT_SOURCES=/path/to/csv python -m unittest -v
 ```
 
 [Segurança](SECURITY.md) · [Arquitetura](docs/security-architecture.md) · [Privacidade](docs/data-privacy.md) · [Validação](docs/security-validation.md) · [Dependências](DEPENDENCIES.md)
-
-[Abrir a simulação empresarial separada](https://mbpaschoal.github.io/flight-evidence-ai/demo-01/) · [Método, limites e instalação](demo/README.md) · [Créditos](CREDITS.md)

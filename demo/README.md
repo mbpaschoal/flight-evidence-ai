@@ -1,6 +1,6 @@
 # Flight Evidence AI · DEMO-01
 
-[Open the simulation / Abrir simulação](https://mbpaschoal.github.io/flight-evidence-ai/demo-01/) · [2.1](https://mbpaschoal.github.io/flight-evidence-ai/) · [Video / Vídeo](walkthrough.webm) · [Credits / Créditos](../CREDITS.md)
+[Open the simulation / Abrir simulação](https://mbpaschoal.github.io/flight-evidence-ai/demo-01/) · [2.1](https://mbpaschoal.github.io/flight-evidence-ai/) · [Video / Vídeo](walkthrough.webm) · [Case and video description / Estudo e descrição](CASE.md) · [Credits / Créditos](../CREDITS.md)
 
 ## English
 

@@ -1,4 +1,12 @@
-# Flight Evidence AI 2.1
+# Flight Evidence AI · DEMO-01
+
+Two dates for the same flight number can change a delay investigation. Check tickets, recover the queue and test a legal team’s decision on two fictional claims.
+
+[Open the separate synthetic business simulation](https://mbpaschoal.github.io/flight-evidence-ai/demo-01/) · [Method, limits and setup](demo/README.md) · [Credits](CREDITS.md)
+
+[Case and video](demo/CASE.md) · [Release notes](CHANGELOG.md) · [Screenshot](demo/home-390.png) · [Português](README.pt-BR.md)
+
+## Historical archive 2.1
 
 [Português](README.pt-BR.md) · [Open demo](https://mbpaschoal.github.io/flight-evidence-ai/) · [Silent walkthrough](docs/demo.webm) · [Case and transcript](CASE.md) · [Credits](CREDITS.md)
 
@@ -53,5 +61,3 @@ FLIGHT_SOURCES=/path/to/csv python -m unittest -v
 ```
 
 [Security](SECURITY.md) · [Architecture](docs/security-architecture.md) · [Privacy](docs/data-privacy.md) · [Validation](docs/security-validation.md) · [Dependencies](DEPENDENCIES.md)
-
-[Open the separate synthetic business simulation](https://mbpaschoal.github.io/flight-evidence-ai/demo-01/) · [Method, limits and setup](demo/README.md) · [Credits](CREDITS.md)
