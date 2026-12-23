@@ -54,3 +54,14 @@ Consulted December 23, 2026 for concepts only. No code, datasets or templates ta
 Original ticket drawing, interface, synthetic scenarios, screenshots and silent recording created for Maria Beatriz Paschoal's portfolio with Codex assistance. Existing Onda mark and dependency versions listed above. No new third-party assets. [Runtime notices](https://mbpaschoal.github.io/flight-evidence-ai/demo-01/licenses.txt).
 
 References consulted on December 23, 2026 for concepts only, without copying code, templates or media. [Microsoft Playwright 1.62.1, browser contexts](https://github.com/microsoft/playwright/blob/v1.62.1/docs/src/browser-contexts.md) ([Apache-2.0](https://github.com/microsoft/playwright/blob/v1.62.1/LICENSE)) informed isolation checks. [USWDS 3.13.0, GSA](https://github.com/uswds/uswds/tree/v3.13.0/packages/usa-alert) and [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/) informed status and error feedback. [HM Treasury Green Book 2026](https://www.gov.uk/government/publications/the-green-book--2/the-green-book-2026) informed scenario sensitivity. All example figures and eligibility choices are internal assumptions.
+
+### DEMO-01 v1.1.0 · Editorial revision / Revisão editorial
+
+Maria Beatriz Paschoal defined the project goals and approved Onda. Codex implemented the simulation, wrote the documentation, ran the tests and recorded the silent walkthroughs. The fictional tickets, interface and illustrations belong to this project. No new third-party software, footage, text or artwork was incorporated. [License notices](https://mbpaschoal.github.io/flight-evidence-ai/demo-01-v1-1/licenses.txt).
+
+Maria Beatriz Paschoal definiu o objetivo e aprovou a identidade Onda. O Codex implementou a simulação, escreveu a documentação, executou os testes e gravou os percursos sem áudio. Os bilhetes fictícios, a interface e as ilustrações foram criados para este projeto. A edição mantém as licenças dos recursos já utilizados.
+
+Consulted for editorial guidance only on December 23, 2026 / Referências editoriais consultadas em 23/12/2026, sem reprodução de conteúdo.
+
+- [LA-BORA! gov, Linguagem simples](https://www.gov.br/servidor/pt-br/assuntos/laboragov/ferramentasdegestao/linguagem-simples/linguagem-simples) and [GOV.UK, Writing for user interfaces](https://www.gov.uk/service-manual/design/writing-for-user-interfaces) informed task labels and next steps after an error.
+- [W3C WCAG 2.2, 1.2.1](https://www.w3.org/WAI/WCAG22/Understanding/audio-only-and-video-only-prerecorded.html) and [Microsoft Playwright 1.62.1 video documentation](https://github.com/microsoft/playwright/blob/v1.62.1/docs/src/videos.md) informed the written walkthrough and recording checks.

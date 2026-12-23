@@ -1,6 +1,6 @@
 const fs=require('node:fs'), path=require('node:path')
 process.chdir(path.join(__dirname,'..'))
-const out='dist-demo/demo-01/'
+const out='dist-demo/demo-01-v1-1/'
 fs.mkdirSync(out,{recursive:true})
 const {metafile}=require('esbuild').buildSync({entryPoints:['demo/App.tsx'],outfile:out+'demo.js',bundle:true,minify:true,jsx:'automatic',metafile:true,legalComments:'inline'})
 const packages=['react','react-dom','scheduler','@fontsource-variable/public-sans']

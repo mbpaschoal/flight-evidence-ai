@@ -1,8 +1,16 @@
 # Flight Evidence AI · Release notes / Notas de versão
 
+## DEMO-01 v1.1.0 · 2026-12-23
+
+[Simulation / Simulação](https://mbpaschoal.github.io/flight-evidence-ai/demo-01-v1-1/) · [Case and walkthroughs / Estudo e vídeos](demo/CASE.md) · [Credits / Créditos](CREDITS.md)
+
+The queue now explains why the date on the ticket matters and what to do when the feed stops. The decision screen identifies what still prevents expansion. The two language versions include new recordings and written walkthroughs. The sample and financial assumptions are unchanged.
+
+A fila explica por que conferir a data do bilhete e como retomar os pedidos se a fonte falhar. A tela de decisão informa o que ainda impede a expansão. As gravações e as descrições acompanham as duas versões de idioma. A amostra e as premissas financeiras permanecem iguais.
+
 ## DEMO-01 v1.0.0 · 2026-12-23
 
-[Simulation / Simulação](https://mbpaschoal.github.io/flight-evidence-ai/demo-01/) · [Code / Código](https://github.com/mbpaschoal/flight-evidence-ai/commit/13f869e136b4ce8c85f851700aac6b30122b0ee2) · [Pages](https://github.com/mbpaschoal/flight-evidence-ai/commit/6807f1d7ef0e99a0ec4b2162d0242cc1a269b35e) · [Case / Estudo](demo/CASE.md) · [Credits / Créditos](CREDITS.md)
+[Simulation / Simulação](https://mbpaschoal.github.io/flight-evidence-ai/demo-01/) · [Code / Código](https://github.com/mbpaschoal/flight-evidence-ai/commit/13f869e136b4ce8c85f851700aac6b30122b0ee2) · [Pages](https://github.com/mbpaschoal/flight-evidence-ai/commit/6807f1d7ef0e99a0ec4b2162d0242cc1a269b35e) · [Case / Estudo](https://github.com/mbpaschoal/flight-evidence-ai/blob/demo-01-v1.0.0/demo/CASE.md) · [Credits / Créditos](CREDITS.md)
 
 Two fictional claims, local date correction, feed pause and replay, separate review actions, editable annual projections, decision, JSON export and reset. This release adds bilingual navigation, release notes and a written walkthrough to the verified application. Browser assets are unchanged from the linked code.
 

@@ -35,10 +35,10 @@ export function defaults(insurer: boolean): Inputs {
 
 const fields = [
   { key: "volume", pt: "Casos elegíveis por mês", en: "Eligible cases per month", min: 0, max: 10000 },
-  { key: "adoption", pt: "Adesão (%)", en: "Adoption (%)", min: 0, max: 100 },
-  { key: "minutes", pt: "Minutos líquidos por caso", en: "Net minutes per case", min: -120, max: 24 },
-  { key: "initial", pt: "Implantação (R$)", en: "Setup (BRL)", min: 0, max: 1000000 },
-  { key: "monthly", pt: "Recorrente por mês (R$)", en: "Monthly running cost (BRL)", min: 0, max: 1000000 },
+  { key: "adoption", pt: "Adesão ao novo fluxo (%)", en: "Adoption of the new workflow (%)", min: 0, max: 100 },
+  { key: "minutes", pt: "Economia de tempo por caso (min)", en: "Time saved per case (min)", min: -120, max: 24 },
+  { key: "initial", pt: "Custo de implantação (R$)", en: "Setup cost (BRL)", min: 0, max: 1000000 },
+  { key: "monthly", pt: "Custo mensal (R$)", en: "Monthly running cost (BRL)", min: 0, max: 1000000 },
 ] as const;
 
 type Field = (typeof fields)[number];
@@ -120,30 +120,33 @@ export function Cost({ en, insurer = true, inputs, change }: CostProps) {
   const rows: { title: string; get: (value: NonNullable<ReturnType<typeof evaluate>>) => string; strong?: boolean }[] = [
     { title: en ? "Eligible cases per month" : "Casos elegíveis por mês", get: r => number.format(r.inputs.volumePerMonth) },
     { title: en ? "Adoption" : "Adesão", get: r => percent.format(r.inputs.adoptionPercent / 100) },
-    { title: en ? "Net min per case" : "Min líquidos por caso", get: r => number.format(r.inputs.netMinutesPerCase) },
-    { title: en ? "Setup" : "Implantação", get: r => brl.format(r.inputs.initialBrl) },
-    { title: en ? "Running cost per month" : "Recorrente por mês", get: r => brl.format(r.inputs.monthlyBrl) },
-    { title: en ? "Assisted / eligible cases" : "Casos assistidos / elegíveis", get: r => `${number.format(r.assisted)} / ${number.format(r.eligible)}` },
-    { title: en ? "Net hours" : "Horas líquidas", get: r => `${number.format(r.hours)} h` },
-    { title: en ? "Capacity value" : "Valor da capacidade", get: r => brl.format(r.capacity) },
-    { title: en ? "Realizable benefit" : "Benefício realizável", get: r => brl.format(r.benefit) },
+    { title: en ? "Time saved per case (min)" : "Economia de tempo por caso (min)", get: r => number.format(r.inputs.netMinutesPerCase) },
+    { title: en ? "Setup cost" : "Custo de implantação", get: r => brl.format(r.inputs.initialBrl) },
+    { title: en ? "Monthly running cost" : "Custo mensal", get: r => brl.format(r.inputs.monthlyBrl) },
+    { title: en ? "Cases using the tool / eligible cases" : "Casos com a ferramenta / casos elegíveis", get: r => `${number.format(r.assisted)} / ${number.format(r.eligible)}` },
+    { title: en ? "Hours saved (+) or added (−)" : "Horas poupadas (+) ou adicionais (−)", get: r => `${number.format(r.hours)} h` },
+    { title: en ? "Value of the change in staff time" : "Valor da variação no tempo de trabalho", get: r => brl.format(r.capacity) },
+    { title: en ? "Benefit (+) or extra cost (−)" : "Benefício (+) ou custo adicional (−)", get: r => brl.format(r.benefit) },
     { title: en ? "Total cost" : "Custo total", get: r => brl.format(r.total) },
-    { title: en ? "Net value" : "Saldo líquido", get: r => brl.format(r.net), strong: true },
-    { title: "ROI", get: r => r.roi === null ? (en ? "Undefined at zero cost" : "Indefinido com custo zero") : percent.format(r.roi) },
-    { title: en ? "Break-even" : "Equilíbrio", get: r => r.paybackMonths === null
-      ? (en ? "No positive monthly margin" : "Sem margem mensal positiva")
+    { title: en ? "Net balance" : "Saldo líquido", get: r => brl.format(r.net), strong: true },
+    { title: en ? "Return on investment (ROI)" : "Retorno sobre investimento (ROI)", get: r => r.roi === null ? (en ? "Cannot calculate at zero cost" : "Sem cálculo com custo zero") : percent.format(r.roi) },
+    { title: en ? "Time to recover setup cost" : "Prazo para recuperar a implantação", get: r => r.paybackMonths === null
+      ? (en ? "Monthly benefit does not exceed running cost" : "Benefício mensal não supera o custo mensal")
       : `${number.format(r.paybackMonths)} ${months}` },
   ];
 
   return <section className="cost" aria-labelledby={`${id}-heading`}>
     <header className="cost-heading">
       <h2 id={`${id}-heading`}>{en ? "Costs and return" : "Custos e retorno"}</h2>
-      <p>{en ? "Compare hypothetical values over 12 months with the source available." : "Compare valores hipotéticos em 12 meses com a fonte disponível."}</p>
+      <p>{en
+        ? `The projection compares your assumptions with the starting values for the ${insurer ? "insurer" : "law firm"}. It covers 12 months and assumes the feed stays available.`
+        : `A projeção compara suas premissas com os valores iniciais ${insurer ? "da seguradora" : "do escritório"}. Ela cobre 12 meses e assume que a fonte permanece disponível.`}</p>
     </header>
 
     <fieldset className="cost-assumptions">
-      <legend>{en ? "Scenario assumptions" : "Premissas do cenário"}</legend>
-      <div className="cost-presets" role="group" aria-label={en ? "Adoption and time presets" : "Cenários de adesão e tempo"}>
+      <legend>{en ? "Adjust the assumptions" : "Ajuste as premissas"}</legend>
+      <p>{en ? "The presets change adoption and time saved. Negative minutes mean extra work. Changing assumptions clears any decision you recorded." : "Os cenários prontos mudam a adesão e a economia de tempo. Minutos negativos indicam trabalho adicional. Alterar as premissas apaga a decisão que você registrou."}</p>
+      <div className="cost-presets" role="group" aria-label={en ? "Adoption and time presets" : "Cenários prontos de adesão e tempo"}>
         {scenarios.map(({pt, en: english, adoption, minutes}) => <button
           key={pt}
           type="button"
@@ -156,7 +159,7 @@ export function Cost({ en, insurer = true, inputs, change }: CostProps) {
         {fields.map(field => {
           const inputId = `${id}-${field.key}`;
           const error = parse(inputs[field.key], field) === null;
-          const unit = field.key === "volume" ? (en ? "whole number" : "número inteiro") : (en ? "up to 2 decimal places" : "até 2 casas decimais");
+          const format = field.key === "volume" ? (en ? "Use a whole number." : "Use um número inteiro.") : (en ? "Use up to 2 decimal places." : "Use até 2 casas decimais.");
           return <div className="cost-field" key={field.key}>
             <label htmlFor={inputId}>{en ? field.en : field.pt}</label>
             <input
@@ -173,8 +176,8 @@ export function Cost({ en, insurer = true, inputs, change }: CostProps) {
               onChange={event => change({...inputs, [field.key]: event.currentTarget.value.slice(0, 11)})}
             />
             <small id={`${inputId}-hint`} className={error ? "cost-error" : undefined}>
-              {error && (en ? "Enter a value from " : "Informe um valor de ")}
-              {number.format(field.min)} {en ? "to" : "a"} {number.format(field.max)} · {unit}
+              {en ? "Enter a value from" : "Informe um valor de"} {field.min} {en ? "to" : "a"} {field.max}. {format}
+              {error && (en ? " Leave out thousands separators." : " Digite sem separador de milhar.")}
             </small>
           </div>;
         })}
@@ -183,8 +186,8 @@ export function Cost({ en, insurer = true, inputs, change }: CostProps) {
 
     <div className="cost-status" role="status" aria-atomic="true">
       {result
-        ? <>{en ? "Projected net value over 12 months" : "Saldo projetado em 12 meses"} <strong>{brl.format(result.net)}</strong></>
-        : <>{en ? "Correct the indicated fields to calculate the current scenario." : "Corrija os campos indicados para calcular o cenário atual."}</>}
+        ? <>{en ? "Projected 12-month balance" : "Saldo projetado em 12 meses"} <strong>{brl.format(result.net)}</strong></>
+        : <>{en ? "The current projection is unavailable. Fix the fields flagged above to recalculate it." : "A projeção atual está indisponível. Corrija os campos sinalizados acima para recalcular."}</>}
     </div>
 
     <table className="cost-comparison">
@@ -192,7 +195,7 @@ export function Cost({ en, insurer = true, inputs, change }: CostProps) {
       <thead><tr>
         <th scope="col">{en ? "Measure" : "Medida"}</th>
         <th scope="col">{en ? "Current scenario" : "Cenário atual"}</th>
-        <th scope="col">{en ? "Base reference" : "Referência base"}</th>
+        <th scope="col">{en ? "Starting scenario" : "Cenário inicial"}</th>
       </tr></thead>
       <tbody>{rows.map(({title, get, strong}) => <tr className={strong ? "cost-net" : undefined} key={title}>
         <th scope="row">{title}</th>
@@ -204,14 +207,14 @@ export function Cost({ en, insurer = true, inputs, change }: CostProps) {
     <details className="cost-method">
       <summary>{en ? "How the projection works" : "Como a projeção funciona"}</summary>
       <p>{en
-        ? "The manual reference is 24 min per case, the mean of four paired rehearsal scripts. Net hours are based on eligible cases × adoption × net minutes ÷ 60. Negative minutes mean added work."
-        : "A referência manual é de 24 min por caso, média de quatro roteiros pareados. As horas líquidas são casos elegíveis × adesão × minutos líquidos ÷ 60. Minutos negativos representam trabalho adicional."}</p>
+        ? "The manual benchmark is 24 minutes per case, the average from four paired practice scenarios with fictional data. The projection multiplies annual eligible cases by the adoption rate and minutes saved per case, then divides by 60 to calculate hours."
+        : "A referência para a conferência manual é de 24 minutos por caso, média de quatro roteiros de comparação com dados fictícios. A projeção multiplica os casos elegíveis no ano pela taxa de adesão e pelos minutos poupados por caso. O resultado é dividido por 60 para converter em horas."}</p>
       <p>{en
-        ? "Capacity is valued at BRL 90/h. The simulation converts 50% of positive capacity into a realizable benefit and applies all added labor costs. Net value subtracts setup and 12 months of running costs."
-        : "A capacidade é valorada a R$ 90/h. A simulação converte 50% da capacidade positiva em benefício realizável e considera todo o custo do trabalho adicional. O saldo desconta implantação e 12 meses de custos recorrentes."}</p>
+        ? "The projection values staff time at BRL 90 per hour. It counts half the value of time saved and the full cost of any extra work. The balance deducts setup and 12 months of running costs."
+        : "A projeção usa R$ 90 por hora de trabalho. Ela conta metade do valor do tempo poupado e todo o custo do trabalho adicional. O saldo desconta a implantação e 12 meses de custos mensais."}</p>
       <p>{en
-        ? "ROI divides net value by total cost. Break-even divides setup cost by monthly benefit after running cost, when that margin is positive. The estimate assumes a constant monthly pace."
-        : "O ROI divide o saldo líquido pelo custo total. O equilíbrio divide o custo de implantação pelo benefício mensal após o custo recorrente, quando essa margem é positiva. A estimativa assume ritmo mensal constante."}</p>
+        ? "Return on investment divides the balance by total cost. If the monthly benefit exceeds the monthly cost, that difference is used to estimate how long it takes to recover the setup cost. The projection uses the same values every month."
+        : "O retorno sobre investimento divide o saldo pelo custo total. Quando o benefício mensal supera o custo mensal, essa diferença serve para estimar o prazo para recuperar a implantação. A projeção usa os mesmos valores em todos os meses."}</p>
     </details>
   </section>;
 }

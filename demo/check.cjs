@@ -10,19 +10,28 @@ const click = (page, id) => control(page, id).click();
 const date = (page, value) => control(page, 'date').selectOption(value);
 const input = (page, index) => page.locator('.cost input').nth(index);
 
-async function exportReport(page) {
+async function downloadReport(page) {
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     click(page, 'export'),
   ]);
+  return download;
+}
+
+async function readReport(download) {
   const stream = await download.createReadStream();
   const chunks = [];
   for await (const chunk of stream) chunks.push(chunk);
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 
+async function exportReport(page) {
+  return readReport(await downloadReport(page));
+}
+
 function getCases(report) {
   assert.equal(report.version, 'DEMO-01');
+  assert.equal(report.edition, '1.1.0');
   assert.equal(report.cases.length, 2);
   const byId = new Map(report.cases.map((item) => [String(item.id), item]));
   assert.deepEqual([...byId.keys()].sort(), ['1', '2']);
@@ -63,6 +72,107 @@ async function assertNoPersistence(page) {
   assert.deepEqual(storage, { local: 0, session: 0, databases: 0, caches: 0, workers: 0 });
 }
 
+async function assertFocused(page, locator) {
+  await page.waitForFunction((selector) => document.activeElement === document.querySelector(selector), locator);
+}
+
+async function assertSingleBlocker(page, expected) {
+  const reasons = page.locator('.decision').getByRole('status').getByRole('listitem');
+  assert.deepEqual(await reasons.allTextContents(), [expected]);
+  return assertNoExpansion(page);
+}
+
+async function checkEditorialJourney(page, english) {
+  if (english) await click(page, 'language');
+  assert.equal(await page.locator('html').getAttribute('lang'), english ? 'en' : 'pt-BR');
+  assert.match(await page.locator('.sim').textContent(), /DEMO-01 · 1\.1\.0/);
+  await click(page, 'insurer');
+  await assertFocused(page, 'main h1');
+  await click(page, 'pause');
+  await click(page, 'process');
+  await click(page, 'pause');
+  await click(page, 'process');
+
+  const ticket = page.locator('dd').first();
+  assert.match(await ticket.textContent(),
+    english ? /Jun 30 2025.*23:00.*UTC−5/ : /30 jun 2025.*23h00.*UTC−5/);
+  await date(page, '2025-06-30');
+  await control(page, 'reason').selectOption('ticket');
+  await click(page, 'correct');
+  assert.ok(await page.getByText('+71 min', { exact: true }).isVisible());
+  assert.ok(await page.getByText('2025-07-01 04:00 UTC', { exact: true }).isVisible());
+  await click(page, 'lawyer');
+  await click(page, 'review');
+  await click(page, 'case2');
+  assert.ok(await page.getByText(english ? 'Flight cancelled' : 'Voo cancelado', { exact: true }).isVisible());
+  assert.ok(await page.getByText(english ? 'Cause undetermined' : 'Causa indeterminada', { exact: true }).isVisible());
+  await click(page, 'impact');
+  await assertFocused(page, 'main h1');
+
+  for (const [index, value] of ['400', '100', '6', '0', '0'].entries()) await input(page, index).fill(value);
+  const oneReview = await assertSingleBlocker(page, english
+    ? 'In Queue, select Lawyer and confirm the match for T-802.'
+    : 'Na Fila, confirme o vínculo do T-802 como Advogado.');
+  assert.deepEqual(oneReview.indicators, { total: 2, linked: 2, reviewed: 1, held: 0, ready: 1 });
+  closeTo(oneReview.economics.net, 21600);
+  await click(page, 'queue');
+  await click(page, 'case2');
+  await click(page, 'review');
+  await click(page, 'impact');
+  assert.ok(await control(page, 'expand').isEnabled());
+  assert.equal((await exportReport(page)).decision, null);
+
+  await input(page, 2).fill('5');
+  await assertFocused(page, 'input[name="minutes"]');
+  const lowSavings = await assertSingleBlocker(page, english
+    ? 'Expansion requires at least 6 minutes saved per case.'
+    : 'A expansão exige pelo menos 6 minutos de economia por caso.');
+  closeTo(lowSavings.economics.hours, 400);
+  closeTo(lowSavings.economics.benefit, 18000);
+  closeTo(lowSavings.economics.total, 0);
+  closeTo(lowSavings.economics.net, 18000);
+  assert.equal(lowSavings.economics.roi, null);
+  assert.equal(lowSavings.indicators.reviewed, 2);
+  assert.equal(lowSavings.source.online, true);
+
+  await input(page, 2).fill('6');
+  await click(page, 'expand');
+  const expanded = await exportReport(page);
+  assert.equal(expanded.decision, 'expand');
+  closeTo(expanded.economics.hours, 480);
+  closeTo(expanded.economics.net, 21600);
+  await input(page, 2).fill('7');
+  await assertFocused(page, 'input[name="minutes"]');
+  assert.ok(await control(page, 'expand').isEnabled());
+  const downloaded = await downloadReport(page);
+  const updated = await readReport(downloaded);
+  assert.equal(updated.decision, null);
+  assert.equal(updated.eligible, true);
+  assert.deepEqual(updated.events.at(-1), { type: 'invalidate', role: 'lawyer', detail: 'expand' });
+  closeTo(updated.economics.net, 25200);
+  assert.deepEqual(getCases(updated), getCases(expanded));
+
+  const reset = control(page, 'reset');
+  const resetHint = await reset.getAttribute('aria-describedby');
+  assert.match(await page.locator(`[id="${resetHint}"]`).textContent(),
+    english ? /clears.*history.*downloaded stay/ : /apaga.*histórico.*baixados ficam/);
+  await reset.focus();
+  await page.keyboard.press('Enter');
+  await assertFocused(page, '[data-id="insurer"]');
+  assert.ok(await control(page, 'insurer').evaluate((element) => element.matches(':focus-visible')));
+  await page.keyboard.press('Enter');
+  await click(page, 'impact');
+  const cleared = await exportReport(page);
+  assert.equal(cleared.language, english ? 'en' : 'pt-BR');
+  assert.equal(cleared.decision, null);
+  assert.deepEqual(cleared.events.map(({ type }) => type), ['start']);
+  assert.deepEqual(cleared.indicators, { total: 2, linked: 0, reviewed: 0, held: 2, ready: 0 });
+  assert.notDeepEqual(cleared.inputs, updated.inputs);
+  assert.deepEqual(await readReport(downloaded), updated);
+  await assertNoPersistence(page);
+  return updated;
+}
+
 async function run() {
   const browser = await chromium.launch({ executablePath: process.env.CHROME });
   const contexts = [];
@@ -87,9 +197,9 @@ async function run() {
     const start = performance.now();
     await click(page, 'insurer');
     await click(page, 'pause');
-    assert.match(await page.getByRole('alert').textContent(), /Fonte suspensa.*manualmente/);
+    assert.match(await page.getByRole('alert').textContent(), /Fonte suspensa.*conferir os bilhetes manualmente/);
     await click(page, 'process');
-    assert.match(await page.getByRole('status').textContent(), /Sem fonte.*fila manual/);
+    assert.match(await page.getByRole('status').textContent(), /A fila aguarda a fonte.*Restaure a fonte/);
     await click(page, 'lawyer');
     await click(page, 'impact');
     const duringOutage = await assertNoExpansion(page);
@@ -103,16 +213,20 @@ async function run() {
     await click(page, 'analyst');
     await click(page, 'queue');
     await click(page, 'pause');
-    assert.match(await page.getByRole('status').textContent(), /Fonte restaurada.*Reprocesse/);
+    assert.match(await page.getByRole('status').textContent(), /Fonte restaurada.*Processar fila/);
     await click(page, 'process');
     await click(page, 'case1');
 
-    for (const wrongDate of ['', '2025-07-02']) {
+    for (const [wrongDate, errorMessage] of [
+      ['2025-07-01', /1 jul não confere.*Selecione 30 jun/],
+      ['', /Selecione uma data.*30 jun/],
+      ['2025-07-02', /Sem voo nessa data.*Selecione 30 jun/],
+    ]) {
       await date(page, wrongDate);
       await control(page, 'reason').selectOption('ticket');
       assert.ok(await control(page, 'correct').isDisabled());
-      assert.match(await page.getByRole('alert').textContent(),
-                   wrongDate ? /Sem voo nessa data/ : /Selecione uma data/);
+      assert.equal(await control(page, 'date').getAttribute('aria-invalid'), 'true');
+      assert.match(await page.getByRole('alert').textContent(), errorMessage);
       await click(page, 'process');
       await click(page, 'lawyer');
       assert.ok(await control(page, 'review').isDisabled());
@@ -129,10 +243,10 @@ async function run() {
     await date(page, '2025-06-30');
     await control(page, 'reason').selectOption('ticket');
     await click(page, 'correct');
-    assert.match(await page.getByRole('status').textContent(), /Vínculo corrigido pelo bilhete/);
+    assert.match(await page.getByRole('status').textContent(), /Vínculo corrigido.*T-801.*registro 11/);
     await click(page, 'process');
     await click(page, 'process');
-    assert.match(await page.getByRole('status').textContent(), /Mesmos dois IDs, sem duplicação/);
+    assert.match(await page.getByRole('status').textContent(), /Fila reenviada.*mesmos IDs/);
     assert.ok(await control(page, 'review').isDisabled());
     await click(page, 'impact');
     for (const id of ['expand', 'adjust', 'stop']) assert.ok(await control(page, id).isDisabled());
@@ -214,7 +328,7 @@ async function run() {
     const invalidCost = await assertNoExpansion(page);
     assert.equal(await input(page, 1).getAttribute('aria-invalid'), 'true');
     const fieldHelp = await input(page, 1).getAttribute('aria-describedby');
-    assert.match(await page.locator(`[id="${fieldHelp}"]`).textContent(), /Informe um valor/);
+    assert.match(await page.locator(`[id="${fieldHelp}"]`).textContent(), /Informe .*0 a 100/);
     assert.equal(invalidCost.economics, null);
     await input(page, 1).fill('75');
     for (const [index, invalidValue, fallbackValue] of [[0, '', '400'], [3, '-1', '7200'], [4, 'Infinity', '450']]) {
@@ -292,23 +406,40 @@ async function run() {
     assert.equal(afterReload.decision, null);
     await assertNoPersistence(page);
 
+    const localized = [];
+    for (const english of [false, true]) {
+      const localizedPage = await setup({ viewport: { width: english ? 390 : 1360, height: 900 } });
+      localized.push(await checkEditorialJourney(localizedPage, english));
+      await assertNoHorizontalOverflow(localizedPage, english ? 390 : 1360);
+    }
+    const [{ language: pt, limitations: ptLimits, ...ptFacts },
+      { language: en, limitations: enLimits, ...enFacts }] = localized;
+    assert.deepEqual([pt, en], ['pt-BR', 'en']);
+    assert.match(ptLimits, /causa continua indeterminada.*hipotética/);
+    assert.match(enLimits, /cause remains undetermined.*hypothetical/);
+    assert.deepEqual(ptFacts, enFacts);
+
     assert.deepEqual(errors, []);
+    const mark = new URL('mark.svg', location).href;
     const accepted = new Map([
       [location.href, 'document'],
       [new URL('demo.js', location).href, 'script'],
       [new URL('demo.css', location).href, 'stylesheet'],
       [new URL('public.woff2', location).href, 'font'],
-      [new URL('mark.svg', location).href, 'image'],
+      [mark, 'image'],
     ]);
     const seen = new Set();
     for (const request of network) {
-      assert.equal(request.type, accepted.get(request.url), `Unexpected request: ${request.url}`);
+      // Chromium can classify the favicon request for the same mark as "other".
+      if (request.url !== mark || request.type !== 'other') {
+        assert.equal(request.type, accepted.get(request.url), `Unexpected request: ${request.url}`);
+      }
       assert.equal(request.method, 'GET', `Unexpected request method: ${request.method}`);
       assert.equal(request.body, null);
       seen.add(request.type);
     }
     for (const type of ['document', 'script', 'stylesheet', 'font']) assert.ok(seen.has(type), type);
-    console.log(`DEMO-01 browser checks passed. Automated journey: ${Math.round(elapsedMs)} ms.`);
+    console.log(`DEMO-01 1.1.0 browser checks passed in PT and EN. Automated regression journey: ${Math.round(elapsedMs)} ms.`);
   } finally {
     await Promise.all(contexts.map((context) => context.close()));
     await browser.close();

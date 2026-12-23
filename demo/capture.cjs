@@ -1,8 +1,8 @@
 const {chromium}=require('playwright')
-const fs=require('node:fs')
+
 const {tmpdir}=require('node:os')
 const folder=__dirname
-const video=process.argv.includes('--video')
+const video=process.argv.includes('--video'), english=process.argv.includes('--en')
 async function main(){
  const browser=await chromium.launch()
  try{
@@ -13,9 +13,10 @@ async function main(){
    const pause=()=>p.waitForTimeout(video?2100:30)
    const get=id=>p.locator('[data-id="'+id+'"]')
    const click=async id=>{await get(id).click();await pause()}
-   const shot=async name=>{if(!video)await p.screenshot({path:folder+'/'+name+'-'+width+'.png',fullPage:true})}
-   await p.goto('http://127.0.0.1:8759/demo-01/')
+   const shot=async name=>{if(!video)await p.screenshot({path:folder+'/'+name+(english?"-en-":"-")+width+'.png',fullPage:true})}
+   await p.goto('http://127.0.0.1:8761/demo-01-v1-1/')
    await get('insurer').waitFor()
+   if(english)await get('language').click()
    await p.evaluate(()=>document.fonts.ready)
    await pause()
    await shot('home')
@@ -39,7 +40,7 @@ async function main(){
    await click('export')
    await click('reset')
    await ctx.close()
-   if(video)await p.video().saveAs(folder+'/walkthrough.webm')
+   if(video)await p.video().saveAs(folder+(english?'/walkthrough-en.webm':'/walkthrough.webm'))
  }
  }finally{await browser.close()}
 }
