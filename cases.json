@@ -152,11 +152,13 @@
           "claim-14",
           "sch-in-14",
           "actual-in-14"
-        ]
+        ],
+        "rotation": []
       },
       "delay": 95,
       "connection": -25,
       "rotation": false,
+      "rotationEvidence": null,
       "coverage": 4,
       "coverageBasis": {
         "claim": [
@@ -216,7 +218,18 @@
           ],
           "source": "rot-15",
           "aircraft": "DEMO-01",
-          "previousLeg": "ON 309 / BSB → MAO / 2026-06-15"
+          "previousLeg": "ON 309 / BSB → MAO / 2026-06-15",
+          "previousFlight": {
+            "carrier": "ON",
+            "number": "309",
+            "origin": "BSB",
+            "destination": "MAO",
+            "date": "2026-06-15"
+          },
+          "previousDeparture": {
+            "local": "2026-06-15T19:40:00-03:00",
+            "zone": "America/Sao_Paulo"
+          }
         },
         {
           "kind": "cancellation",
@@ -284,9 +297,13 @@
           "Alegação fictícia de operação, viagem de 15 de junho",
           "Fictional claim of operation for the June 15 trip"
         ],
+        "allocation-15": [
+          "Registro fictício de alocação planejada da DEMO-01 ao ON 412 de 15 de junho",
+          "Fictional record of DEMO-01's planned assignment to the June 15 ON 412"
+        ],
         "rot-15": [
-          "Registro fictício de alocação e chegada anterior da aeronave vinculada à viagem de 15 de junho",
-          "Fictional assignment and prior arrival record for the aircraft linked to the June 15 trip"
+          "Registro fictício de chegada ao portão da DEMO-01 em Manaus no ON 309",
+          "Fictional Manaus gate arrival record for DEMO-01 on ON 309"
         ],
         "cancel-15": [
           "Registro operacional fictício de cancelamento da viagem de 15 de junho",
@@ -311,6 +328,7 @@
       },
       "basis": [
         "claim-15",
+        "allocation-15",
         "rot-15",
         "cancel-15",
         "met-mao-15",
@@ -324,11 +342,33 @@
         "contradiction": [
           "claim-15",
           "cancel-15"
+        ],
+        "rotation": [
+          "allocation-15",
+          "rot-15"
         ]
       },
       "delay": null,
       "connection": null,
       "rotation": true,
+      "rotationEvidence": {
+        "status": "planned_assignment",
+        "aircraft": "DEMO-01",
+        "previousFlight": {
+          "carrier": "ON",
+          "number": "309",
+          "origin": "BSB",
+          "destination": "MAO",
+          "date": "2026-06-15"
+        },
+        "previousDepartureUtc": "2026-06-15T22:40:00Z",
+        "plannedAssignment": {
+          "local": "2026-06-15T19:50:00-04:00",
+          "zone": "America/Manaus",
+          "source": "allocation-15"
+        },
+        "priorArrivalSource": "rot-15"
+      },
       "coverage": 5,
       "coverageBasis": {
         "claim": [
@@ -344,6 +384,7 @@
           "met-gru-15"
         ],
         "rotation": [
+          "allocation-15",
           "rot-15"
         ]
       },
