@@ -1,16 +1,18 @@
-# Flight Evidence AI
+# Flight Evidence AI 2.0
 
 [English](README.md) · [Abrir demonstração](https://mbpaschoal.github.io/flight-evidence-ai/) · [Vídeo sem áudio](docs/demo.webm) · [Caso e transcrição](CASE.md) · [Créditos](CREDITS.md)
 
-Uma equipe jurídica recebe uma petição sobre o voo ON 412. O número aparece em duas datas. Quais registros pertencem à viagem contestada?
+## Consulte o histórico de janeiro de 2024
 
-Abra 14 de junho em Manaus. Expanda uma fonte, alterne para UTC e compare a chegada prevista ao portão com a efetiva. A conexão saiu 25 minutos antes da chegada. Baixe o JSON e confira a lacuna de rotação. Selecione 15 de junho para verificar o cancelamento. Reiniciar volta ao primeiro exemplo. A equipe jurídica decide quais provas solicitar.
+Abra **Voos reais**. O voo inicial, TAM 3567 de 11 de janeiro, chegou a Guarulhos 102 minutos depois do previsto. Selecione a hipótese fictícia de atraso de pelo menos uma hora, abra as fontes da ANAC e da NOAA, alterne para UTC e baixe o relatório JSON. Filtre por cancelamentos ou reinicie para explorar as simulações separadas.
 
-![Linha do tempo com fonte e contradição](docs/timeline.png)
+![Horários e meteorologia da viagem](docs/archive.png)
 
-## Funcionamento
+Os dados públicos vêm do [VRA da ANAC](https://www.anac.gov.br/acesso-a-informacao/dados-abertos/areas-de-atuacao/voos-e-operacoes-aereas/voo-regular-ativo-vra/62-voo-regular-ativo-vra) e do [Global Hourly da NOAA](https://registry.opendata.aws/noaa-isd/). Entre Manaus e Guarulhos, a linha N tinha 337 registros, dos quais 18 sem previsão foram excluídos. A verificação independente confirmou os 319 voos e 638 vínculos meteorológicos esperados, sem associações adicionais nesse recorte. O clima isolado não prova a causa. Faltam rotação e histórico do passageiro. A equipe jurídica decide quais provas solicitar.
 
-[Entradas fictícias](cases.json) → [regras Python](engine.py) → [FastAPI ou JSON estático](app.py) → [React e TypeScript](main.tsx). O site gratuito oferece resultados pré-calculados. A API local refaz os cálculos em GET /cases.json. Não há modelo ao vivo, consulta a companhias, dados de passageiros ou leitura de documentos. O clima isolado não explica a ocorrência. A conclusão exige revisão humana.
+## Arquitetura
+
+[Coletor Python](collect.py) → [regras de associação](history.py) → [recorte verificado](archive.json) → [React e TypeScript](Archive.tsx). O Pages e o [FastAPI local](app.py) servem o mesmo arquivo histórico em GET /archive.json. A rota GET /cases.json calcula os dois [casos fictícios ON 412](cases.json) localmente. No Pages, as simulações são pré-calculadas. Não há modelo ao vivo, credenciais de companhias, documentos pessoais ou serviço cobrado por uso.
 
 ## Reprodução
 
@@ -33,6 +35,17 @@ Abra [a versão local](http://127.0.0.1:8744/). Em outro terminal, execute os te
 npx playwright install chromium
 node browser.cjs
 node browser.cjs https://mbpaschoal.github.io/flight-evidence-ai/
+```
+
+## Refazer a integração
+
+Com o ambiente virtual ativo, execute `python collect.py`. O comando baixa os três CSVs oficiais em diretório temporário e compara o resultado com o arquivo publicado. A coleta é explícita e dispensa chave de API. Navegar pelo site não a inicia. Para rodar o QA completo, salve os arquivos do [manifesto](sources.json) fora do repositório com os nomes exatos das três chaves. Substitua o caminho de exemplo abaixo. Sem FLIGHT_SOURCES, um teste é pulado.
+
+Se a fonte mudar, o coletor recusa o arquivo até nova revisão. Veja as regras de horário e de qualidade no [estudo de caso](CASE.md).
+
+```sh
+python collect.py --directory /path/to/csv
+FLIGHT_SOURCES=/path/to/csv python -m unittest -v
 ```
 
 [Segurança](SECURITY.md) · [Arquitetura](docs/security-architecture.md) · [Privacidade](docs/data-privacy.md) · [Validação](docs/security-validation.md) · [Dependências](DEPENDENCIES.md)

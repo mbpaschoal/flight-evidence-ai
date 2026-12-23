@@ -1,0 +1,26 @@
+{
+  "vra.csv": {
+    "url": "https://siros.anac.gov.br/siros/registros/diversos/vra/2024/VRA_2024_01.csv",
+    "accessed": "2026-12-23",
+    "sha256": "f7b60fd02d401918146c5fff06d0513e0ffaf08551b9a35d174efda9d319cdec",
+    "bytes": 26363353,
+    "publisher": "ANAC",
+    "terms": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm"
+  },
+  "82111099999.csv": {
+    "url": "https://noaa-global-hourly-pds.s3.amazonaws.com/2024/82111099999.csv",
+    "accessed": "2026-12-23",
+    "sha256": "8b591e19bdc907385e3b6155d7810ae2ba296fc6a439b3efda97ddcc7a5a6f90",
+    "bytes": 3333623,
+    "publisher": "NOAA NCEI",
+    "terms": "https://registry.opendata.aws/noaa-isd/"
+  },
+  "83075099999.csv": {
+    "url": "https://noaa-global-hourly-pds.s3.amazonaws.com/2024/83075099999.csv",
+    "accessed": "2026-12-23",
+    "sha256": "f3c3b9b427527ee1186daa7832352bb59a3742ef6ba78d3b20ba9e32ea42e917",
+    "bytes": 2999761,
+    "publisher": "NOAA NCEI",
+    "terms": "https://registry.opendata.aws/noaa-isd/"
+  }
+}

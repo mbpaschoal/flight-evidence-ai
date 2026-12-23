@@ -1,16 +1,18 @@
-# Flight Evidence AI
+# Flight Evidence AI 2.0
 
 [Português](README.pt-BR.md) · [Open demo](https://mbpaschoal.github.io/flight-evidence-ai/) · [Silent walkthrough](docs/demo.webm) · [Case and transcript](CASE.md) · [Credits](CREDITS.md)
 
-A legal team receives a claim about flight ON 412. The same number appears twice. Which records belong to the disputed trip?
+## Explore the January 2024 archive
 
-Choose June 14 in Manaus. Expand a source, switch to UTC and compare scheduled and actual gate arrival. The connection left 25 minutes before arrival. Download the JSON and check the missing rotation record. Choose June 15 to see a cancellation. Reset returns to the first example. The legal team decides what evidence to request.
+Select **Real flights**. The opening flight, TAM 3567 on January 11, reached Guarulhos 102 minutes after the scheduled arrival. Choose the fictional 60-minute hypothesis, inspect each ANAC and NOAA row, switch to UTC and download the JSON report. Filter for cancellations or reset to explore the separate simulations.
 
-![Two fictional departures](docs/desktop.png)
+![Historical flight and weather](docs/archive.png)
 
-## How it works
+[ANAC VRA](https://www.anac.gov.br/acesso-a-informacao/dados-abertos/areas-de-atuacao/voos-e-operacoes-aereas/voo-regular-ativo-vra/62-voo-regular-ativo-vra) and [NOAA Global Hourly](https://registry.opendata.aws/noaa-isd/) supply historical public records. The site covers 319 scheduled legs between Manaus and Guarulhos, line N. Of 337 rows, 18 lacked schedules. An independent check found all 319 expected operations and 638 weather links, with no extra links in this extract. Weather alone cannot establish a cause. No aircraft rotation or passenger history is available here. The legal team decides what to request.
 
-[Original synthetic inputs](cases.json) → [Python rules](engine.py) → [FastAPI or static JSON](app.py) → [React and TypeScript](main.tsx). Pages serves precomputed reports at zero cost. The local API recomputes the same pair on GET /cases.json. No live model, external flight feed, passenger information or document ingestion. Weather alone cannot explain a disruption. The report supports human review.
+## Architecture
+
+[Python collector](collect.py) → [matching rules](history.py) → [reviewed snapshot](archive.json) → [React and TypeScript](Archive.tsx). Pages and the local [FastAPI server](app.py) serve the same frozen archive at GET /archive.json. GET /cases.json computes the two [fictional ON 412 journeys](cases.json) locally. Pages uses precomputed simulations. No live model, airline credentials, passenger documents or metered service are involved.
 
 ## Reproduce
 
@@ -33,6 +35,17 @@ Open [localhost](http://127.0.0.1:8744/). In a second terminal, run the followin
 npx playwright install chromium
 node browser.cjs
 node browser.cjs https://mbpaschoal.github.io/flight-evidence-ai/
+```
+
+## Rebuild the evidence
+
+With the virtual environment active, run `python collect.py` to download the three official CSVs into temporary storage and compare the result with the checked-in archive. No API key is needed. This is an explicit batch operation. Browsing the demo never triggers it. For full independent QA, save the three files in [the manifest](sources.json) under the exact keys shown there, in a directory outside this repository. Run the commands below replacing the sample path. Without FLIGHT_SOURCES one test is skipped.
+
+A changed source must be reviewed. The collector refuses bytes that differ from the manifest. The [case study](CASE.md) explains the time and quality rules.
+
+```sh
+python collect.py --directory /path/to/csv
+FLIGHT_SOURCES=/path/to/csv python -m unittest -v
 ```
 
 [Security](SECURITY.md) · [Architecture](docs/security-architecture.md) · [Privacy](docs/data-privacy.md) · [Validation](docs/security-validation.md) · [Dependencies](DEPENDENCIES.md)

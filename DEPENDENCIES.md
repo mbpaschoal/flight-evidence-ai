@@ -1,4 +1,4 @@
-# Inventory · Inventário 1.0
+# Inventory · Inventário 2.0
 
 Unmodified installs, except bundling described in [credits](CREDITS.md). Entries link to package metadata for that version. Python uses the host time zone database.
 

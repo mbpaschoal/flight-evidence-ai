@@ -1,4 +1,5 @@
-import {useEffect, useState} from 'react'
+import {Archive, type Selection} from './Archive'
+import {useEffect, useState, useRef} from 'react'
 import {createRoot} from 'react-dom/client'
 
 type TextPair = [string,string]
@@ -32,6 +33,7 @@ function App(){
   const t=(pt:string,en:string)=>lang?en:pt
   const [trips,setTrips]=useState<Trip[]>([])
   const [error,fail]=useState(false)
+  const memory=useRef<Selection|null>(null)
   const [page,go]=useState('home')
   const [index,pick]=useState(0)
   const [utc,toggle]=useState(false)
@@ -80,35 +82,35 @@ function App(){
   return <>
     <header><strong><img width="48" height="36" alt="" src="./mark.svg"/>Flight Evidence AI</strong>
       <nav><button aria-pressed={page==='home'} onClick={()=>open('home')}>{t('Início','Home')}</button>
-      <button disabled={!trip} aria-pressed={page==='work'} onClick={()=>open('work')}>{t('Investigação','Investigation')}</button>
+      <button aria-pressed={page==='real'} onClick={()=>open('real')}>{t('Voos reais','Real flights')}</button>
+      <button disabled={!trip} aria-pressed={page==='work'} onClick={()=>open('work')}>{t('Simulações','Simulations')}</button>
       <button className="lang" lang={lang?'pt-BR':'en'} onClick={()=>L(1-lang)}>{lang?'PT':'EN'}</button></nav>
     </header>
     <main>
-    {error?<section role="alert"><h1 tabIndex={-1}>{t('Dados indisponíveis','Data unavailable')}</h1>
-      <p>{t('Não foi possível verificar os exemplos. Confira a conexão e tente novamente.','The examples could not be verified. Check your connection and retry.')}</p>
-      <button onClick={()=>{fail(false);retry(attempt+1)}}>{t('Tentar novamente','Retry')}</button></section>:
+    {page==='real'?<Archive memory={memory} lang={lang} reset={()=>{memory.current=null;toggle(false);open('home',0)}}/>:
     page==='home'?<>
       <div className="hero">
-        <div><h1 tabIndex={-1}>{t('O que houve no voo','What happened on flight')} ON 412<span>?</span></h1>
-        <p>{t('Um voo, duas datas. Compare a petição com os registros de Manaus a Guarulhos e descubra o que a equipe jurídica ainda precisa confirmar.','One flight, two dates. Compare the claim with records from Manaus to Guarulhos and see what the legal team still needs to verify.')}</p>
-        <button className="primary" disabled={!trip} onClick={()=>open('work')}>{t('Investigar voo','Investigate flight')} ↗</button></div>
+        <div><h1 tabIndex={-1}>{t('O voo chegou no horário','Did the flight arrive on time')}<span>?</span></h1>
+        <p>{t('Investigue 319 voos reais entre Manaus e Guarulhos em janeiro de 2024. Compare horários da ANAC e observações da NOAA antes de levar o relatório à equipe jurídica.','Investigate 319 real flights between Manaus and Guarulhos in January 2024. Compare ANAC times with NOAA weather observations before sharing a report with the legal team.')}</p>
+        <button className="primary" onClick={()=>open('real')}>{t('Consultar voos reais','Explore real flights')} ↗</button></div>
         <FlightPath/>
       </div>
-      <section className="examples"><h2>{t('Viagens fictícias','Fictional journeys')}</h2>
-      <p>{t('Escolha a data da partida em Manaus. Confira os horários e abra as fontes antes de exportar o relatório.','Choose the departure date in Manaus. Check times and open sources before exporting the report.')}</p>
-      {!trip&&<p role="status">{t('Carregando…','Loading…')}</p>}
+      <section className="examples"><h2>{t('Simulações · ON 412','Simulations · ON 412')}</h2>
+      <p>{t('Escolha uma viagem fictícia. Confira os horários e abra as fontes antes de exportar o relatório.','Choose a fictional journey. Check times and open sources before exporting the report.')}</p>
+      {error?<div role="alert"><p>{t('Simulações indisponíveis. O histórico continua acessível.','Simulations unavailable. The archive is still accessible.')}</p>
+        <button onClick={()=>{fail(false);retry(attempt+1)}}>{t('Tentar novamente','Retry')}</button></div>:!trip&&<p role="status">{t('Carregando…','Loading…')}</p>}
       {trips.map((c,i)=><button key={c.id} className="row" onClick={()=>open('work',i)}>
         <b>{date(i)}{lang?', ':' de '}2026</b><span>{i?t('Cancelamento e rotação','Cancellation and rotation'):t('Atraso e conexão','Delay and connection')}</span><span>↗</span></button>)}
       </section>
       <details><summary>{t('Método, privacidade e limites','Method, privacy and limits')}</summary>
-        <p>{t('Regras em Python cruzam operadora, número, trecho e data local prevista. O site lê resultados pré-calculados. Para recalcular, instale a API local. Sem modelo ao vivo, dados reais, envio de arquivos ou histórico salvo pelo aplicativo.','Python rules match operator, number, route and scheduled local date. The site reads precomputed results. Install the local API to recompute them. No live model, real data, uploads or app history.')}</p>
+        <p>{t('No histórico, filtre a rota, selecione uma partida e abra a fonte de cada horário. A comparação de hipóteses é opcional. O site usa um recorte pré-calculado, sem consulta ao vivo. O coletor Python local reproduz o cruzamento. As simulações usam dados fictícios separados. Sem cadastro, envio de documentos ou histórico salvo pelo aplicativo.','In the archive, filter the route, select a departure and open the source for each time. Claim comparison is optional. The site uses a precomputed snapshot. The local Python collector reproduces the match. Simulations use separate fictional data. No live lookup, accounts, uploads or app history.')}</p>
         <p>{note}</p><a href={repo+'/blob/main/CASE.md'}>{t('Testes e resultados','Tests and results')}</a>
       </details>
     </>:<>
       <div className="bar"/>
       <div className="tools"><h1 tabIndex={-1}>{trip.flight} · {trip.route}</h1>
-        <button onClick={()=>{toggle(false);open('home',0)}}>{t('Reiniciar','Reset')}</button></div>
-      <p>{t('Partida prevista em Manaus','Scheduled departure in Manaus')} · 2026</p>
+        <button onClick={()=>{memory.current=null;toggle(false);open('home',0)}}>{t('Reiniciar','Reset')}</button></div>
+      <p>{t('Simulação · Partida prevista em Manaus','Simulation · Scheduled departure in Manaus')} · 2026</p>
       <div className="dates">{trips.map((c,i)=><button key={c.id} aria-pressed={index===i} onClick={()=>open('work',i)}>{date(i)}</button>)}</div>
       <div className="grid"><section>
         <h2>{t('Alegação','Claim')}</h2><blockquote>“{trip.claim[lang]}”</blockquote>
@@ -138,7 +140,7 @@ function App(){
     </>}
     </main>
     <footer><div className="bar"/><b>Maria Beatriz Paschoal</b>
-      <span>{t('Dados sintéticos','Synthetic data')} · v1.0</span>
+      <span>{page==='work'?t('Dados sintéticos','Synthetic data'):page==='real'?'ANAC · NOAA':t('Histórico e simulações','Archive and simulations')} · v2.0</span>
       <a href={repo}>{t('Código','Code')}</a><a href="./licenses.txt">{t('Licenças','Licenses')}</a><a href={repo+'/blob/main/CREDITS.md'}>{t('Créditos','Credits')}</a>
     </footer>
   </>

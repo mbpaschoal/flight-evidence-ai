@@ -1,9 +1,11 @@
-"""Serve only the fixed, synthetic corpus. Build Pages from the same function."""
+"""Serve separate historical and simulated datasets. Build Pages from the same function."""
 import json
+import hashlib
+import base64
 from pathlib import Path
 from shutil import copyfile
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -20,9 +22,26 @@ def reports():
     return {'schemaVersion': '1.0', 'synthetic': True, 'cases': build()}
 
 
+@app.get('/archive.json')
+def archive():
+    return Response(content=archive_bytes(), media_type='application/json')
+
+
+def archive_bytes():
+    data = (ROOT / 'archive.json').read_bytes()
+    if hashlib.sha256(data).hexdigest() != '00c49bfbc79d8a868fa700ac69c46db160dbae920b775a06f45f601f7b18d9ed':
+        raise ValueError('Snapshot differs from reviewed release')
+    return data
+
+
 if __name__ == '__main__':
     DIST.mkdir(exist_ok=True)
-    for name in ('index.html', 'style.css', 'mark.svg'):
+    data = archive_bytes()
+    (DIST / 'archive.json').write_bytes(data)
+    digest = base64.b64encode(hashlib.sha256(data).digest()).decode()
+    html = (ROOT / 'public/index.html').read_text(encoding='utf8')
+    (DIST / 'index.html').write_text(html.replace('ARCHIVE_DIGEST', digest), encoding='utf8')
+    for name in ('style.css', 'mark.svg'):
         copyfile(ROOT / 'public' / name, DIST / name)
     (DIST / 'cases.json').write_text(json.dumps(reports(), ensure_ascii=False, indent=2), encoding='utf8')
     (DIST / '.nojekyll').touch()

@@ -1,7 +1,7 @@
 const fs = require('node:fs')
 const packages = ['react', 'react-dom', 'scheduler', '@fontsource-variable/public-sans']
 for (const path of Object.keys(require('./dist/meta.json').inputs)) {
-  if (path !== 'main.tsx' && !packages.some(name=>path.startsWith('node_modules/'+name+'/'))) throw Error(path)
+  if (!['main.tsx','Archive.tsx'].includes(path) && !packages.some(name=>path.startsWith('node_modules/'+name+'/'))) throw Error(path)
 }
 fs.unlinkSync('dist/meta.json')
 fs.copyFileSync('node_modules/@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2','dist/public.woff2')
