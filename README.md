@@ -53,3 +53,5 @@ FLIGHT_SOURCES=/path/to/csv python -m unittest -v
 ```
 
 [Security](SECURITY.md) · [Architecture](docs/security-architecture.md) · [Privacy](docs/data-privacy.md) · [Validation](docs/security-validation.md) · [Dependencies](DEPENDENCIES.md)
+
+[Open the separate synthetic business simulation](https://mbpaschoal.github.io/flight-evidence-ai/demo-01/) · [Method, limits and setup](demo/README.md) · [Credits](CREDITS.md)

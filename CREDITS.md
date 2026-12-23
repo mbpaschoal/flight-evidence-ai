@@ -48,3 +48,9 @@ Consulted December 23, 2026 for concepts only. No code, datasets or templates ta
 - [CKAN contributors, resource view](https://github.com/ckan/ckan/blob/master/ckan/templates/package/resource_read.html) · displaying provenance and downloadable resources.
 - [tidyverse, nycflights13](https://github.com/tidyverse/nycflights13/blob/main/man/flights.Rd) · time and origin in flight-weather matching.
 - [Suerdo, pontualidade-aviacao-brasileira](https://github.com/Suerdo/pontualidade-aviacao-brasileira) · compared time conventions and followed the ANAC dictionary.
+
+### DEMO-01 · Enterprise simulation / Simulação empresarial
+
+Original ticket drawing, interface, synthetic scenarios, screenshots and silent recording created for Maria Beatriz Paschoal's portfolio with Codex assistance. Existing Onda mark and dependency versions listed above. No new third-party assets. [Runtime notices](https://mbpaschoal.github.io/flight-evidence-ai/demo-01/licenses.txt).
+
+References consulted on December 23, 2026 for concepts only, without copying code, templates or media. [Microsoft Playwright 1.62.1, browser contexts](https://github.com/microsoft/playwright/blob/v1.62.1/docs/src/browser-contexts.md) ([Apache-2.0](https://github.com/microsoft/playwright/blob/v1.62.1/LICENSE)) informed isolation checks. [USWDS 3.13.0, GSA](https://github.com/uswds/uswds/tree/v3.13.0/packages/usa-alert) and [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/) informed status and error feedback. [HM Treasury Green Book 2026](https://www.gov.uk/government/publications/the-green-book--2/the-green-book-2026) informed scenario sensitivity. All example figures and eligibility choices are internal assumptions.
