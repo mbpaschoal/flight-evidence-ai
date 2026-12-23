@@ -24,7 +24,7 @@ Unmodified installs, except bundling described in [credits](CREDITS.md). Entries
 |[@types/react 19.2.14](https://www.npmjs.com/package/@types/react/v/19.2.14)|DefinitelyTyped|MIT|Tooling|
 |[@types/react-dom 19.2.3](https://www.npmjs.com/package/@types/react-dom/v/19.2.3)|DefinitelyTyped|MIT|Tooling|
 |[csstype 3.2.4](https://www.npmjs.com/package/csstype/v/3.2.4)|Frenic|MIT|Tooling|
-|[esbuild 0.27.4](https://www.npmjs.com/package/esbuild/v/0.27.4)|Evan Wallace|MIT|Tooling|
+|[esbuild 0.28.1](https://www.npmjs.com/package/esbuild/v/0.28.1)|Evan Wallace|MIT|Tooling|
 |[fsevents 2.3.2](https://www.npmjs.com/package/fsevents/v/2.3.2)|FSEvents contributors|MIT|Tooling|
 |[playwright 1.62.1](https://www.npmjs.com/package/playwright/v/1.62.1)|Microsoft|Apache-2.0|Tooling|
 |[playwright-core 1.62.1](https://www.npmjs.com/package/playwright-core/v/1.62.1)|Microsoft|Apache-2.0|Tooling|
@@ -33,4 +33,4 @@ Unmodified installs, except bundling described in [credits](CREDITS.md). Entries
 |[scheduler 0.28.0](https://www.npmjs.com/package/scheduler/v/0.28.0)|Meta|MIT|Pages|
 |[typescript 5.9.3](https://www.npmjs.com/package/typescript/v/5.9.3)|Microsoft|Apache-2.0|Tooling|
 
-Optional @esbuild platform binaries 0.27.4 by Evan Wallace, MIT, are listed individually in the [lockfile](package-lock.json). Only the matching binary runs during build.
+Optional @esbuild platform binaries 0.28.1 by Evan Wallace, MIT, are listed individually in the [lockfile](package-lock.json). Only the matching binary runs during build.
