@@ -1,12 +1,12 @@
-# Flight Evidence AI · DEMO-01 1.1.0
+# Flight Evidence AI · DEMO-01 1.2.0
 
 If the July 1 cancellation ends up in the June 30 case file, the record of a 71-minute delay is lost. In this browser simulation, a legal analyst checks two tickets for flight SIM 4120, recovers the queue after a feed outage, and hands each match to a lawyer for review.
 
-[Open the simulation](https://mbpaschoal.github.io/flight-evidence-ai/demo-01-v1-1/) · [Português](README.pt-BR.md) · [Case and video](demo/CASE.md)
+[Open the simulation](https://mbpaschoal.github.io/flight-evidence-ai/demo-01-v1-2/) · [Português](README.pt-BR.md) · [Case and video](demo/CASE.md)
 
 ## Try the insurer scenario
 
-1. Select **Insurer**. As **Analyst**, pause the feed and process the queue. Both cases stay on hold. Restore the feed and process the same two IDs.
+1. Select **Open insurer queue**. As **Analyst**, pause the feed and process the queue. Both cases stay on hold. Restore the feed and process the same two IDs.
 2. On case 1, check ticket T-801. The flight leaves Rio Branco on June 30 at 23:00 local time, which is July 1 at 04:00 UTC. Select June 30 as the local departure date, cite the ticket, and correct the match.
 3. As **Lawyer**, confirm each match. Reference 11 supports the delay claim. Reference 12 confirms the cancellation for case 2. The cause of either disruption remains undetermined.
 4. Under **Impact**, try the **Optimistic** preset and decide whether to expand, adjust or stop the exercise. Download the JSON summary of both claims and the session history before you reset.
@@ -21,5 +21,6 @@ Maria Beatriz Paschoal approved the Onda design system and required human review
 
 ## Earlier editions
 
+- [DEMO-01 1.1.0](https://mbpaschoal.github.io/flight-evidence-ai/demo-01-v1-1/) · [Code and documentation](https://github.com/mbpaschoal/flight-evidence-ai/tree/demo-01-v1-1)
 - [DEMO-01 1.0.0](https://mbpaschoal.github.io/flight-evidence-ai/demo-01/) · [Code and documentation](https://github.com/mbpaschoal/flight-evidence-ai/tree/demo-01)
 - [Historical flight archive 2.1](https://mbpaschoal.github.io/flight-evidence-ai/) · [Data, methodology and FastAPI setup](https://github.com/mbpaschoal/flight-evidence-ai/tree/main)

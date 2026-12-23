@@ -1,12 +1,12 @@
-# Flight Evidence AI · DEMO-01 1.1.0
+# Flight Evidence AI · DEMO-01 1.2.0
 
-[Open simulation / Abrir simulação](https://mbpaschoal.github.io/flight-evidence-ai/demo-01-v1-1/) · [English](#english) · [Português](#português) · [Case and video / Estudo e vídeo](CASE.md) · [Credits / Créditos](../CREDITS.md)
+[Open simulation / Abrir simulação](https://mbpaschoal.github.io/flight-evidence-ai/demo-01-v1-2/) · [English](#english) · [Português](#português) · [Case and video / Estudo e vídeo](CASE.md) · [Credits / Créditos](../CREDITS.md)
 
 ## English
 
 ### Run the investigation
 
-1. Choose **Insurer** to start with 400 eligible cases a month, or **Law firm** for 40. The workload is a financial assumption. Both scenarios use the same two fictional claims.
+1. Choose **Open insurer queue** to start with 400 eligible cases a month, or **Open law firm queue** for 40. The workload is a financial assumption. Both scenarios use the same two fictional claims.
 2. As **Analyst**, select **Pause feed** and **Process queue**. Check that both IDs stay on hold. Select **Restore feed**, then **Process queue** to retrieve the records.
 3. In case 1, the submitted date points to the cancellation from the following local day. Read ticket T-801, select June 30, 2025 as the local departure date and cite the ticket under **Evidence for the correction**. Select **Correct match**. Use **Resend queue** to verify that you still have two IDs. The second case has a separate ticket for July 1 local time.
 4. As **Lawyer**, select **Confirm match** on each case. Review the scheduled and actual arrival for reference 11 and the cancellation in reference 12. The cancelled flight has no actual arrival, so its arrival delay is unavailable. If you withdraw a review, check the case again before recording a new decision.
@@ -33,7 +33,7 @@ The [historical 2.1 archive](https://mbpaschoal.github.io/flight-evidence-ai/) i
 
 ### Execute a investigação
 
-1. Escolha **Seguradora** para começar com 400 casos elegíveis por mês ou **Escritório** para começar com 40. O volume é uma premissa financeira. Os dois cenários usam as mesmas duas alegações fictícias.
+1. Escolha **Abrir fila da seguradora** para começar com 400 casos elegíveis por mês ou **Abrir fila do escritório** para começar com 40. O volume é uma premissa financeira. Os dois cenários usam as mesmas duas alegações fictícias.
 2. Como **Analista**, selecione **Suspender fonte** e **Processar fila**. Confira se os dois IDs continuam retidos. Selecione **Restaurar fonte** e **Processar fila** para recuperar os registros.
 3. No caso 1, a data informada aponta para o cancelamento do dia seguinte no horário local. Leia o bilhete T-801, selecione 30 de junho de 2025 como data local da partida e cite o bilhete em **Fonte da correção**. Selecione **Corrigir vínculo**. Em **Reenviar fila**, confira se continuam os mesmos dois IDs. O outro caso tem um bilhete próprio de 1º de julho no horário local.
 4. Como **Advogado**, selecione **Confirmar vínculo** em cada caso. Confira a previsão e o horário de chegada na referência 11 e o cancelamento na referência 12. O voo cancelado não tem chegada realizada, então o atraso na chegada não se aplica. Se retirar uma revisão, confira o caso novamente antes de registrar outra decisão.
@@ -58,9 +58,9 @@ A [consulta de voos históricos 2.1](https://mbpaschoal.github.io/flight-evidenc
 
 ## Reproduce locally / Reproduza localmente
 
-Use branch `demo-01-v1-1`, Node 24, npm 11 and Python 3.12. Run the commands from the repository root. The HTTP server exposes the demo files on your machine.
+Use branch `demo-01-v1-2`, Node 24, npm 11 and Python 3.12. Run the commands from the repository root. The HTTP server exposes the demo files on your machine.
 
-Use a branch `demo-01-v1-1`, Node 24, npm 11 e Python 3.12. Execute os comandos na raiz do repositório. O servidor HTTP permite abrir a demonstração no navegador da sua máquina.
+Use a branch `demo-01-v1-2`, Node 24, npm 11 e Python 3.12. Execute os comandos na raiz do repositório. O servidor HTTP permite abrir a demonstração no navegador da sua máquina.
 
 ```sh
 npm ci
@@ -69,13 +69,13 @@ node demo/build.cjs
 python3 -m http.server 8761 --bind 127.0.0.1 --directory dist-demo
 ```
 
-Open [the local simulation](http://127.0.0.1:8761/demo-01-v1-1/). For browser checks and capture, keep the server running and use a second terminal. The capture commands regenerate the screenshots and silent walkthroughs in Portuguese and English in this directory.
+Open [the local simulation](http://127.0.0.1:8761/demo-01-v1-2/). For browser checks and capture, keep the server running and use a second terminal. The capture commands regenerate the screenshots and silent walkthroughs in Portuguese and English in this directory.
 
-Abra [a simulação local](http://127.0.0.1:8761/demo-01-v1-1/). Para testar no navegador e gravar, mantenha o servidor ligado e use outro terminal. Os comandos de captura geram novamente as imagens e os vídeos sem áudio em português e inglês neste diretório.
+Abra [a simulação local](http://127.0.0.1:8761/demo-01-v1-2/). Para testar no navegador e gravar, mantenha o servidor ligado e use outro terminal. Os comandos de captura geram novamente as imagens e os vídeos sem áudio em português e inglês neste diretório.
 
 ```sh
 npx playwright install chromium
-node demo/check.cjs http://127.0.0.1:8761/demo-01-v1-1/
+node demo/check.cjs http://127.0.0.1:8761/demo-01-v1-2/
 node demo/capture.cjs
 node demo/capture.cjs --en
 node demo/capture.cjs --video

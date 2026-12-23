@@ -81,3 +81,15 @@ nav button{padding:6px 8px}.roles,.actions{gap:8px}
 h1{font-size:43px}dl{grid-template-columns:1fr;gap:2px}dd{text-align:left;margin-bottom:6px}
 .switch{gap:8px}.switch button{padding:9px}.cover p{margin:16px 0}
 }
+.cover h1{font-size:clamp(46px,5.5vw,86px)}
+.cover p{margin:16px 0;max-width:49ch}
+.cover small{max-width:56ch}
+.cover .actions button{font-size:1rem;padding:12px 16px}
+.cover .actions{gap:8px}
+@media(max-width:840px){
+ .cover .poster{width:62%;max-width:260px}
+ .cover h1{font-size:clamp(36px,9.6vw,50px)}
+ .cover p{font-size:1rem;margin:12px 0}
+ .cover .actions button{padding:9px 14px}
+ .cover small{margin-top:10px}
+}

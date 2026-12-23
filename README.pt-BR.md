@@ -1,12 +1,12 @@
-# Flight Evidence AI · DEMO-01 1.1.0
+# Flight Evidence AI · DEMO-01 1.2.0
 
 Se o cancelamento de 1º de julho for anexado ao caso de 30 de junho, o registro de um atraso de 71 minutos fica de fora da análise. Nesta simulação no navegador, o analista jurídico confere dois bilhetes do SIM 4120, recupera a fila após uma falha na fonte e passa os vínculos para revisão de um advogado.
 
-[Abrir a simulação](https://mbpaschoal.github.io/flight-evidence-ai/demo-01-v1-1/) · [English](README.md) · [Estudo e vídeo](demo/CASE.md#português)
+[Abrir a simulação](https://mbpaschoal.github.io/flight-evidence-ai/demo-01-v1-2/) · [English](README.md) · [Estudo e vídeo](demo/CASE.md#português)
 
 ## Experimente o cenário da seguradora
 
-1. Escolha **Seguradora**. Como **Analista**, suspenda a fonte e processe a fila. Os dois casos ficam retidos. Restaure a fonte e processe os mesmos dois IDs.
+1. Escolha **Abrir fila da seguradora**. Como **Analista**, suspenda a fonte e processe a fila. Os dois casos ficam retidos. Restaure a fonte e processe os mesmos dois IDs.
 2. No caso 1, confira o bilhete T-801. A partida de Rio Branco em 30 de junho às 23h no horário local equivale a 1º de julho às 04h UTC. Selecione 30 de junho como data local da partida, cite o bilhete e corrija o vínculo.
 3. Como **Advogado**, confirme cada vínculo. A referência 11 sustenta a alegação de atraso. A referência 12 confirma o cancelamento no caso 2. A causa dos dois eventos permanece indeterminada.
 4. Em **Impacto**, teste o cenário **Otimista** e decida se vale expandir, corrigir ou interromper o ensaio. Baixe o resumo JSON com as duas alegações e o histórico da sessão antes de reiniciar.
@@ -21,5 +21,6 @@ Maria Beatriz Paschoal aprovou o sistema visual Onda e exigiu revisão humana do
 
 ## Edições anteriores
 
+- [DEMO-01 1.1.0](https://mbpaschoal.github.io/flight-evidence-ai/demo-01-v1-1/) · [Código e documentação](https://github.com/mbpaschoal/flight-evidence-ai/tree/demo-01-v1-1)
 - [DEMO-01 1.0.0](https://mbpaschoal.github.io/flight-evidence-ai/demo-01/) · [Código e documentação](https://github.com/mbpaschoal/flight-evidence-ai/tree/demo-01)
 - [Consulta de voos históricos 2.1](https://mbpaschoal.github.io/flight-evidence-ai/) · [Dados, método e instalação do FastAPI](https://github.com/mbpaschoal/flight-evidence-ai/blob/main/README.pt-BR.md)

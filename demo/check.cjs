@@ -31,7 +31,7 @@ async function exportReport(page) {
 
 function getCases(report) {
   assert.equal(report.version, 'DEMO-01');
-  assert.equal(report.edition, '1.1.0');
+  assert.equal(report.edition, '1.2.0');
   assert.equal(report.cases.length, 2);
   const byId = new Map(report.cases.map((item) => [String(item.id), item]));
   assert.deepEqual([...byId.keys()].sort(), ['1', '2']);
@@ -85,7 +85,7 @@ async function assertSingleBlocker(page, expected) {
 async function checkEditorialJourney(page, english) {
   if (english) await click(page, 'language');
   assert.equal(await page.locator('html').getAttribute('lang'), english ? 'en' : 'pt-BR');
-  assert.match(await page.locator('.sim').textContent(), /DEMO-01 · 1\.1\.0/);
+  assert.match(await page.locator('.sim').textContent(), /DEMO-01 · 1\.2\.0/);
   await click(page, 'insurer');
   await assertFocused(page, 'main h1');
   await click(page, 'pause');
@@ -439,7 +439,7 @@ async function run() {
       seen.add(request.type);
     }
     for (const type of ['document', 'script', 'stylesheet', 'font']) assert.ok(seen.has(type), type);
-    console.log(`DEMO-01 1.1.0 browser checks passed in PT and EN. Automated regression journey: ${Math.round(elapsedMs)} ms.`);
+    console.log(`DEMO-01 1.2.0 browser checks passed in PT and EN. Automated regression journey: ${Math.round(elapsedMs)} ms.`);
   } finally {
     await Promise.all(contexts.map((context) => context.close()));
     await browser.close();

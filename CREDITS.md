@@ -65,3 +65,13 @@ Consulted for editorial guidance only on December 23, 2026 / Referências editor
 
 - [LA-BORA! gov, Linguagem simples](https://www.gov.br/servidor/pt-br/assuntos/laboragov/ferramentasdegestao/linguagem-simples/linguagem-simples) and [GOV.UK, Writing for user interfaces](https://www.gov.uk/service-manual/design/writing-for-user-interfaces) informed task labels and next steps after an error.
 - [W3C WCAG 2.2, 1.2.1](https://www.w3.org/WAI/WCAG22/Understanding/audio-only-and-video-only-prerecorded.html) and [Microsoft Playwright 1.62.1 video documentation](https://github.com/microsoft/playwright/blob/v1.62.1/docs/src/videos.md) informed the written walkthrough and recording checks.
+
+### DEMO-01 v1.2.0 · First visit / Primeiro acesso
+
+Maria Beatriz Paschoal requested a clearer introduction to the investigation. Codex revised the bilingual copy, adjusted the layout and recorded new walkthroughs. The following references informed the review. No third-party material was copied or added.
+
+Maria Beatriz Paschoal solicitou a revisão do primeiro acesso. O Codex ajustou os textos nos dois idiomas, a apresentação e as gravações. As referências abaixo orientaram a avaliação, sem incorporação de material externo.
+
+- [GOV.UK, Using moderated usability testing](https://www.gov.uk/service-manual/user-research/using-moderated-usability-testing) and [Nielsen Norman Group, Homepage Design Principles](https://www.nngroup.com/articles/homepage-design-principles/) · purpose and task wording, consulted December 23, 2026.
+- [W3C, WCAG 2.2](https://www.w3.org/TR/2024/REC-WCAG22-20241212/) and [USWDS 3.13.0](https://github.com/uswds/uswds/tree/v3.13.0) · responsive controls and keyboard access.
+- [UK AI Security Institute, Inspect AI](https://github.com/UKGovernmentBEIS/inspect_ai#readme) · purpose before the example, [MIT license](https://github.com/UKGovernmentBEIS/inspect_ai/blob/d482209d573cdde116cc0f28abfb01712e91e80c/LICENSE). [Bundled notices / Avisos dos recursos distribuídos](https://mbpaschoal.github.io/flight-evidence-ai/demo-01-v1-2/licenses.txt).

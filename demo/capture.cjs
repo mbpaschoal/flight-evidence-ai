@@ -14,7 +14,7 @@ async function main(){
    const get=id=>p.locator('[data-id="'+id+'"]')
    const click=async id=>{await get(id).click();await pause()}
    const shot=async name=>{if(!video)await p.screenshot({path:folder+'/'+name+(english?"-en-":"-")+width+'.png',fullPage:true})}
-   await p.goto('http://127.0.0.1:8761/demo-01-v1-1/')
+   await p.goto('http://127.0.0.1:8761/demo-01-v1-2/')
    await get('insurer').waitFor()
    if(english)await get('language').click()
    await p.evaluate(()=>document.fonts.ready)

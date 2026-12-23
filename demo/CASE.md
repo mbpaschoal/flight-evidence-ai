@@ -1,6 +1,6 @@
 # Same flight number, two local dates / Mesmo número, duas datas locais
 
-[Try DEMO-01 1.1.0 / Experimente a DEMO-01 1.1.0](https://mbpaschoal.github.io/flight-evidence-ai/demo-01-v1-1/) · [English video (silent)](walkthrough-en.webm) · [Vídeo em português (sem áudio)](walkthrough.webm) · [Setup / Instalação](README.md)
+[Try DEMO-01 1.2.0 / Experimente a DEMO-01 1.2.0](https://mbpaschoal.github.io/flight-evidence-ai/demo-01-v1-2/) · [English video (silent)](walkthrough-en.webm) · [Vídeo em português (sem áudio)](walkthrough.webm) · [Setup / Instalação](README.md)
 
 ## English
 
@@ -12,7 +12,7 @@ The quick lookup would use the flight number, route and UTC date. The simulation
 
 ### Description of the silent video
 
-1. On Home, open **Insurer**. The queue shows two IDs for SIM 4120. As **Analyst**, pause the synthetic feed and process the queue. Both IDs are held. Restore the feed and process again. One match is ready for review and the other has a date mismatch.
+1. On Home, select **Open insurer queue**. The queue shows two IDs for SIM 4120. As **Analyst**, pause the synthetic feed and process the queue. Both IDs are held. Restore the feed and process again. One match is ready for review and the other has a date mismatch.
 2. Case 1 shows ticket T-801 with a June 30, 2025 departure at 23:00 in Rio Branco. That is July 1 at 04:00 UTC. The submitted July 1 date points to reference 12, the cancellation from the following local day. Select June 30, cite T-801 and correct the match.
 3. Reference 11 shows an arrival at 08:11 UTC against 07:00 scheduled. The result is a 71-minute delay. Observation 33 records wind at 12 km/h at 03:50 UTC at the departure airport. The screen marks the cause as undetermined and identifies the missing aircraft rotation, the record of earlier legs flown by that aircraft.
 4. Resend the queue. The two IDs remain. Select **Lawyer** and confirm case 1. Open case 2, for July 1 local time, and confirm reference 12. Its operation is cancelled and has no actual arrival from which to calculate a delay. Both cases show as reviewed.
@@ -36,7 +36,7 @@ Uma busca rápida usaria o número do voo, a rota e a data UTC. A regra da simul
 
 ### Descrição do vídeo sem áudio
 
-1. Em Início, abra **Seguradora**. A fila mostra dois IDs do SIM 4120. Como **Analista**, suspenda a fonte fictícia e processe a fila. Os dois IDs ficam retidos. Restaure a fonte e processe outra vez. Um vínculo aguarda revisão e o outro tem divergência de data.
+1. Em Início, selecione **Abrir fila da seguradora**. A fila mostra dois IDs do SIM 4120. Como **Analista**, suspenda a fonte fictícia e processe a fila. Os dois IDs ficam retidos. Restaure a fonte e processe outra vez. Um vínculo aguarda revisão e o outro tem divergência de data.
 2. No caso 1, o bilhete T-801 indica partida em 30 de junho de 2025 às 23h em Rio Branco. Em UTC, são 04h de 1º de julho. A data informada, 1º de julho, aponta para a referência 12, o cancelamento do dia seguinte no horário local. Selecione 30 de junho, cite o T-801 e corrija o vínculo.
 3. A referência 11 indica chegada às 08h11 UTC, com previsão para 07h. O resultado é um atraso de 71 minutos. A observação 33 registra vento de 12 km/h às 03h50 UTC no aeroporto de origem. A tela marca a causa como indeterminada e aponta a lacuna na rotação, ou seja, no registro dos trechos anteriores daquela aeronave.
 4. Reenvie a fila. Os dois IDs são preservados. Selecione **Advogado** e confirme o caso 1. Abra o caso 2, de 1º de julho no horário local, e confirme a referência 12. O voo foi cancelado e não tem chegada realizada para calcular atraso. Os dois casos passam a constar como revisados.

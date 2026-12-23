@@ -2,8 +2,8 @@ import {useState,useEffect,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Cost,defaults,calculate} from './Cost'
 
-const source='https://github.com/mbpaschoal/flight-evidence-ai/tree/demo-01-v1-1'
-const edition='1.1.0'
+const source='https://github.com/mbpaschoal/flight-evidence-ai/tree/demo-01-v1-2'
+const edition='1.2.0'
 const days=['2025-06-30','2025-07-01','2025-07-02']
 const tickets=days.slice(0,2).map((date,i)=>({id:String(i+1),ticket:'T-'+(801+i),date,claim:i?'cancelled':'delay60',carrier:'SIM',number:'4120',di:'0',origin:'SBRB',destination:'SBBR'}))
 const flights=tickets.map(({date,carrier,number,di,origin,destination},i)=>({
@@ -136,12 +136,13 @@ function Session({en,language,reset}:{en:boolean,language:()=>void,reset:()=>voi
  <button data-id="analyst" aria-pressed={!lawyer} onClick={()=>{role(false);announce(['',''])}}>{t('Analista','Analyst')}</button>
  <button data-id="lawyer" aria-pressed={lawyer} onClick={()=>{role(true);announce(['',''])}}>{t('Advogado','Lawyer')}</button></div></>}</div>
  {page==='home'?<>
- <div className="cover"><section><h1 ref={title} tabIndex={-1}>{t('Dois dias, o mesmo número','Two days, one flight number')}<em>.</em></h1>
- <p>{t('Uma data errada pode anexar o cancelamento do SIM 4120 a um pedido por atraso. Confira os dois bilhetes, recupere a fonte após uma falha simulada e decida se vale testar com mais casos fictícios.','An incorrect date can attach a SIM 4120 cancellation record to a delay claim. Check both tickets, recover the feed after a simulated outage and decide whether to test with more fictional cases.')}</p>
+ <div className="cover"><section><h1 ref={title} tabIndex={-1}>{t('Atraso ou cancelamento','Which flight record fits the claim')}<em>?</em></h1>
+ <p>{t('Aqui, o analista jurídico confere qual registro de voo corresponde ao bilhete. O SIM 4120 se repete em dias diferentes. Errar a data pode levar o advogado a anexar um cancelamento a um pedido por atraso.','Legal analysts use this tool to match tickets to flight records. SIM 4120 flies on different days. A date error could lead a lawyer to attach a cancellation record to a delay claim.')}</p>
+ <p>{t('Nesta simulação, o advogado revisa dois casos fictícios e decide se vale ampliar o teste para reduzir o tempo gasto em novas conferências.','In this simulation, the lawyer reviews two fictional claims and decides whether to expand the pilot to test whether the team can spend less time rechecking records.')}</p>
  {profile?<button className="solid" onClick={()=>go('queue')}>{t('Voltar à fila','Return to queue')} →</button>:<div className="actions">
- <button className="solid" data-id="insurer" onClick={()=>start(true)}>{t('Seguradora','Insurer')} · 400 →</button>
- <button data-id="desk" onClick={()=>start(false)}>{t('Escritório','Law firm')} · 40 →</button></div>}
- <small>{profile?t('Para escolher outra organização, use Reiniciar.','Select Reset to choose a different organization.'):t('Os números indicam o volume mensal fictício de casos.','The numbers show each organization’s fictional monthly caseload.')}</small></section><Poster en={en}/></div>
+ <button className="solid" data-id="insurer" onClick={()=>start(true)}>{t('Abrir fila da seguradora','Open insurer queue')} →</button>
+ <button data-id="desk" onClick={()=>start(false)}>{t('Abrir fila do escritório','Open law firm queue')} →</button></div>}
+ <small>{profile?t('Para escolher outra organização, use Reiniciar.','Select Reset to choose a different organization.'):t('Projeção de 400 casos por mês na seguradora e 40 no escritório. A simulação não determina a causa.','Assume 400 claims a month for the insurer and 40 for the law firm. The simulation cannot establish the cause.')}</small></section><Poster en={en}/></div>
  <section className="intro"><h2>{t('Como investigar','How to investigate')}</h2><div className="steps">
  <p><b>{t('Analista','Analyst')}</b>{t('Suspenda a fonte e tente processar. Depois de restaurá-la, compare a data informada com o dia da partida no horário de Rio Branco.','Pause the feed and try to process the queue. Once the feed is back, compare the submitted date with the departure date in Rio Branco local time.')}</p>
  <p><b>{t('Advogado','Lawyer')}</b>{t('Confira se cada bilhete está ligado à operação certa. O registro pode sustentar a alegação. A causa exige outras provas.','Check that each ticket matches the right flight record. The record can support the claim. Establishing the cause requires more evidence.')}</p>
@@ -215,7 +216,7 @@ function Session({en,language,reset}:{en:boolean,language:()=>void,reset:()=>voi
  </details></main>
  <footer><div className="ribbon">{colors.map((_,i)=><i key={i}/>)}</div>
  <b>Maria Beatriz Paschoal</b> · {t('Dados sintéticos','Synthetic data')}
- <div className="actions"><a href="../">{t('Investigação de voos 2.1','Flight investigation 2.1')}</a><a href="../demo-01/">{t('DEMO-01 anterior (1.0)','Previous DEMO-01 (1.0)')}</a><a href={source+'/demo'}>{t('Código','Code')}</a>
+ <div className="actions"><a href="../">{t('Investigação de voos 2.1','Flight investigation 2.1')}</a><a href="../demo-01/">DEMO-01 (1.0)</a><a href="../demo-01-v1-1/">DEMO-01 (1.1)</a><a href={source+'/demo'}>{t('Código','Code')}</a>
  <a href={source+'/demo#readme'}>{t('Método e instalação','Method and setup')}</a><a href={source.replace('/tree/','/blob/')+'/CREDITS.md'}>{t('Créditos','Credits')}</a><a href="./licenses.txt">{t('Licenças','Licenses')}</a></div></footer>
  </>
 }

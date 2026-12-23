@@ -1,8 +1,16 @@
 # Flight Evidence AI · Release notes / Notas de versão
 
+## DEMO-01 v1.2.0 · 2026-12-23
+
+[Simulation / Simulação](https://mbpaschoal.github.io/flight-evidence-ai/demo-01-v1-2/) · [Case and walkthroughs / Estudo e vídeos](demo/CASE.md) · [Credits / Créditos](CREDITS.md)
+
+Home explains how checking the flight date could save a legal team a second review. The lawyer decides whether to expand the exercise. Both buttons name the queue they open. The two fictional claims, matching rules and cost assumptions are unchanged.
+
+A entrada explica como conferir a data pode poupar uma segunda análise da equipe jurídica. O advogado decide se vale ampliar o exercício. Cada botão identifica a fila que vai abrir. Os dois casos fictícios, as regras de vínculo e as premissas de custo permanecem iguais.
+
 ## DEMO-01 v1.1.0 · 2026-12-23
 
-[Simulation / Simulação](https://mbpaschoal.github.io/flight-evidence-ai/demo-01-v1-1/) · [Case and walkthroughs / Estudo e vídeos](demo/CASE.md) · [Credits / Créditos](CREDITS.md)
+[Simulation / Simulação](https://mbpaschoal.github.io/flight-evidence-ai/demo-01-v1-1/) · [Case and walkthroughs / Estudo e vídeos](https://github.com/mbpaschoal/flight-evidence-ai/blob/demo-01-v1.1.0/demo/CASE.md) · [Credits / Créditos](CREDITS.md)
 
 The queue now explains why the date on the ticket matters and what to do when the feed stops. The decision screen identifies what still prevents expansion. The two language versions include new recordings and written walkthroughs. The sample and financial assumptions are unchanged.
 
