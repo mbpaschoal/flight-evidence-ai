@@ -31,7 +31,7 @@ async function exportReport(page) {
 
 function getCases(report) {
   assert.equal(report.version, 'DEMO-01');
-  assert.equal(report.edition, '1.2.0');
+  assert.equal(report.edition, '1.3.0');
   assert.equal(report.cases.length, 2);
   const byId = new Map(report.cases.map((item) => [String(item.id), item]));
   assert.deepEqual([...byId.keys()].sort(), ['1', '2']);
@@ -85,7 +85,7 @@ async function assertSingleBlocker(page, expected) {
 async function checkEditorialJourney(page, english) {
   if (english) await click(page, 'language');
   assert.equal(await page.locator('html').getAttribute('lang'), english ? 'en' : 'pt-BR');
-  assert.match(await page.locator('.sim').textContent(), /DEMO-01 · 1\.2\.0/);
+  assert.match(await page.locator('.sim').textContent(), /DEMO-01 · 1\.3\.0/);
   await click(page, 'insurer');
   await assertFocused(page, 'main h1');
   await click(page, 'pause');
@@ -244,14 +244,24 @@ async function run() {
     await control(page, 'reason').selectOption('ticket');
     await click(page, 'correct');
     assert.match(await page.getByRole('status').textContent(), /Vínculo corrigido.*T-801.*registro 11/);
+    const count = page.locator('.weather-count strong');
+    assert.equal(await count.innerText(),'2/2');
+    await click(page,'weather-past');
+    assert.equal(await count.innerText(),'1/2');
     await click(page, 'process');
     await click(page, 'process');
     assert.match(await page.getByRole('status').textContent(), /Fila reenviada.*mesmos IDs/);
     assert.ok(await control(page, 'review').isDisabled());
     await click(page, 'impact');
     for (const id of ['expand', 'adjust', 'stop']) assert.ok(await control(page, id).isDisabled());
-    assert.equal(getCases(await exportReport(page))[0].status, 'ready');
+    const snapshot = await exportReport(page);
+    assert.equal(getCases(snapshot)[0].status, 'ready');
+    const past = snapshot.weatherReview;
+    assert.equal(past.mode,'past');
+    assert.equal(past.cases[0].anchors[1].observation,null);
+    assert.equal(past.cases[1].anchors[0].context.offsetMinutes,-90);
     await click(page, 'queue');
+    await click(page, 'weather-nearest');
     await click(page, 'lawyer');
     await click(page, 'case1');
     await click(page, 'review');
@@ -265,6 +275,9 @@ async function run() {
     await input(page, 4).fill('450');
     const eligible = await exportReport(page);
     assert.equal(eligible.eligible, true);
+    assert.deepEqual(eligible.weatherReview.cases.map(c=>c.covered),[2,0]);
+    assert.equal(eligible.weatherReview.cases[0].anchors[1].observation.offsetMinutes,15);
+    assert.equal(eligible.weatherReview.cases[1].anchors[1].context,null);
     assert.equal(eligible.decision, null);
     await click(page, 'expand');
 
@@ -439,7 +452,7 @@ async function run() {
       seen.add(request.type);
     }
     for (const type of ['document', 'script', 'stylesheet', 'font']) assert.ok(seen.has(type), type);
-    console.log(`DEMO-01 1.2.0 browser checks passed in PT and EN. Automated regression journey: ${Math.round(elapsedMs)} ms.`);
+    console.log(`DEMO-01 1.3.0 browser checks passed in PT and EN. Automated regression journey: ${Math.round(elapsedMs)} ms.`);
   } finally {
     await Promise.all(contexts.map((context) => context.close()));
     await browser.close();

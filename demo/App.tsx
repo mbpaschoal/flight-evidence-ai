@@ -1,9 +1,10 @@
 import {useState,useEffect,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Cost,defaults,calculate} from './Cost'
+import {reviewWeather, type WeatherMode} from './weather'
 
-const source='https://github.com/mbpaschoal/flight-evidence-ai/tree/demo-01-v1-2'
-const edition='1.2.0'
+const source='https://github.com/mbpaschoal/flight-evidence-ai/tree/demo-01-v1-3'
+const edition='1.3.0'
 const days=['2025-06-30','2025-07-01','2025-07-02']
 const tickets=days.slice(0,2).map((date,i)=>({id:String(i+1),ticket:'T-'+(801+i),date,claim:i?'cancelled':'delay60',carrier:'SIM',number:'4120',di:'0',origin:'SBRB',destination:'SBBR'}))
 const flights=tickets.map(({date,carrier,number,di,origin,destination},i)=>({
@@ -36,6 +37,45 @@ function App(){
  useEffect(()=>{document.documentElement.lang=en?'en':'pt-BR'},[en])
  return <Session key={run} en={en} language={()=>lang(!en)} reset={()=>{restart(run+1);window.scrollTo(0,0);requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>('[data-id=insurer]')?.focus({preventScroll:true}))}}/>
 }
+type WeatherReview = ReturnType<typeof reviewWeather>
+
+function WeatherPanel({review, mode, select, en}: {
+ review: WeatherReview
+ mode: WeatherMode
+ select: (mode: WeatherMode) => void
+ en: boolean
+}){
+ const t=(pt:string,english:string)=>en?english:pt
+ const utc=(value:string)=>value.replace('T',' ').replace('Z',' UTC')
+ function describe(item: NonNullable<WeatherReview['anchors'][number]['observation']>){
+   const offset=item.offsetMinutes
+   const relation=offset<0?t('anterior','earlier'):offset>0?t('posterior','later'):t('no horário previsto','at the scheduled time')
+   const sign=offset<0?'−':offset>0?'+':''
+   return <>{t('Ref.','Ref.')} {item.ref} · {utc(item.at)} · {item.windKmh} km/h · {sign}{Math.abs(offset)} min ({relation})</>
+ }
+ return <section className="weather-review" aria-labelledby="weather-heading">
+  <h3 id="weather-heading">{t('Observações meteorológicas fictícias','Fictional weather observations')}</h3>
+  <div className="actions" role="group" aria-label={t('Janela de observação','Observation window')}>
+   <button type="button" data-id="weather-nearest" aria-pressed={mode==='nearest'} onClick={()=>select('nearest')}>{t('Retrospectiva ±60 min','Retrospective ±60 min')}</button>
+   <button type="button" data-id="weather-past" aria-pressed={mode==='past'} onClick={()=>select('past')}>{t('Até 60 min antes','Up to 60 min before')}</button>
+  </div>
+  <p className="weather-count" aria-live="polite">
+   <strong>{review.covered}/{review.anchors.length}</strong> {t('horários previstos com observação na janela','scheduled times with an observation in the window')}
+  </p>
+  <ul className="weather-anchors">
+   {review.anchors.map(anchor=><li key={anchor.kind}>
+    <strong>{anchor.kind==='departure'?t('Partida prevista','Scheduled departure'):t('Chegada prevista','Scheduled arrival')} · {anchor.station}</strong>
+    <time dateTime={anchor.scheduledAt}>{t('Referência UTC','UTC reference')} · {anchor.scheduledAt.replace('T',' ').replace('Z','')}</time>
+    <p>{anchor.observation?describe(anchor.observation):anchor.status==='ambiguous'
+     ?t('Observações no mesmo instante. Vínculo em aberto.','Observations share the same timestamp. Match unresolved.')
+     :t('Lacuna na janela selecionada.','Gap in the selected window.')}</p>
+    {anchor.context&&<p><strong>{t('Contexto fora da cobertura','Context outside coverage')}</strong><br/>{describe(anchor.context)}</p>}
+   </li>)}
+  </ul>
+  <p className="weather-limits">{t('Se faltar uma leitura na janela, mostramos como contexto uma observação de até 120 minutos antes. Uma observação posterior só serve à análise retrospectiva. O horário observado não informa quando o registro ficou disponível nem determina a causa.','If the window has no reading, an observation up to 120 minutes earlier can provide context. A later observation applies only to retrospective review. Its timestamp does not establish when the record became available or what caused the disruption.')}</p>
+ </section>
+}
+
 function Session({en,language,reset}:{en:boolean,language:()=>void,reset:()=>void}){
  const t=(pt:string,english:string)=>en?english:pt
  const [page,setPage]=useState<Page>('home'), [profile,choose]=useState<'desk'|'insurer'|null>(null)
@@ -43,6 +83,7 @@ function Session({en,language,reset}:{en:boolean,language:()=>void,reset:()=>voi
  const [loaded,load]=useState(false), [fixed,fix]=useState(false), [date,edit]=useState(days[1]),[reason,justify]=useState('')
  const [approved,approve]=useState([false,false]),[events,record]=useState<Entry[]>([])
  const [inputs,change]=useState(defaults(false)),[decision,decide]=useState<Decision|null>(null)
+ const [weatherMode,selectWeatherMode]=useState<WeatherMode>('nearest')
  const [notice,announce]=useState(['','']), title=useRef<HTMLHeadingElement>(null)
  const say=(pt:string,english:string)=>announce([pt,english])
  function go(next:Page){setPage(next);announce(['','']);requestAnimationFrame(()=>title.current?.focus())}
@@ -62,6 +103,7 @@ function Session({en,language,reset}:{en:boolean,language:()=>void,reset:()=>voi
      cause:'unknown',rotation:null}
  })
  const row=rows[selected], flight=row.evidence
+ const weatherCases=rows.map(item=>reviewWeather(item.id,item.evidence,weatherMode))
  const reviewed=rows.filter(r=>r.status==='reviewed').length, linked=rows.filter(r=>r.evidence).length
  const indicators={total:2,linked,reviewed,held:2-linked,ready:linked-reviewed}
  const economics=calculate(inputs,profile==='insurer')
@@ -86,7 +128,7 @@ function Session({en,language,reset}:{en:boolean,language:()=>void,reset:()=>voi
  function download(){
 
    const report={version:'DEMO-01',edition,simulation:true,language:en?'en':'pt-BR',profile,source:{synthetic:true,online,processed:loaded,feed:'SIM-v1'},decisionRole:decision?'lawyer':null,
-     cases:rows,indicators,events,inputs:economics?inputs:null,economics,decision,eligible,
+     cases:rows,weatherReview:{mode:weatherMode,cases:weatherCases},indicators,events,inputs:economics?inputs:null,economics,decision,eligible,
      limitations:t('Papéis fictícios. O histórico de trechos da aeronave está ausente e a causa continua indeterminada. A projeção de 12 meses é hipotética.','Roles are simulated. The aircraft’s sequence of flights is missing, so the cause remains undetermined. The 12-month projection is hypothetical.')}
    const a=document.createElement('a')
    a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))
@@ -175,11 +217,11 @@ function Session({en,language,reset}:{en:boolean,language:()=>void,reset:()=>voi
  <dt>{t('Partida prevista','Scheduled departure')}</dt><dd>{flight.departure.replace('T',' ').replace('Z',' UTC')}</dd>
  <dt>{t('Chegada prevista','Scheduled arrival')}</dt><dd>{flight.arrival.replace('T',' ').replace('Z',' UTC')}</dd>
  <dt>{t('Chegada registrada','Recorded arrival')}</dt><dd>{flight.actual?.replace('T',' ').replace('Z',' UTC')||t('Voo cancelado. Sem horário de chegada.','Flight cancelled. No arrival time.')}</dd>
- </dl>{flight.weather?<p>{t('Vento na origem','Wind at origin')} · 12 km/h · 03:50 UTC · {t('ref. 33, 1 jul','ref. 33, Jul 1')}</p>:<p>{t('Sem observação meteorológica.','No weather observation.')}</p>}</>}
+ </dl><WeatherPanel review={weatherCases[selected]} mode={weatherMode} select={selectWeatherMode} en={en}/></>}
  </section><aside><b>{row.id} · {status(row.status)}</b>
  <h2>{!flight?t('Vínculo pendente','Match pending'):row.delay===null?t('Voo cancelado','Flight cancelled'):'+'+row.delay+' min'}</h2>
  {flight&&<p>{row.delay===null?t('O registro 12 sustenta a alegação de cancelamento. Sem chegada registrada, não há atraso a calcular.','Record 12 supports the cancellation claim. There is no recorded arrival to calculate a delay.'):t('O registro 11 indica chegada às 08h11 UTC, 71 minutos depois das 07h previstas. Isso sustenta a alegação de atraso de pelo menos 60 minutos.','Record 11 shows an arrival at 08:11 UTC, 71 minutes after the scheduled time of 07:00. That supports the claim of a delay of at least 60 minutes.')}</p>}
- <p><strong>{t('Causa indeterminada','Cause undetermined')}</strong><br/>{t('Falta a rotação da aeronave, ou seja, o histórico de trechos feitos pelo mesmo avião.','The aircraft rotation is missing. It would show which flights the same aircraft operated.')}{flight?.weather&&<> {t('A observação de vento na origem, sozinha, não estabelece a causa do atraso.','The wind observation at the departure airport cannot establish the cause of the delay on its own.')}</>}</p>
+ <p><strong>{t('Causa indeterminada','Cause undetermined')}</strong><br/>{t('Falta a rotação da aeronave, ou seja, o histórico de trechos feitos pelo mesmo avião.','The aircraft rotation is missing. It would show which flights the same aircraft operated.')}</p>
  <p>{queueNextStep}</p>
  {!lawyer&&flight&&<button className="light" onClick={()=>handoff(true)}>{t('Revisar como advogado','Review as lawyer')} →</button>}
  {lawyer&&!flight&&<button className="light" onClick={()=>handoff(false)}>{t('Voltar como analista','Return as analyst')} →</button>}
@@ -212,11 +254,11 @@ function Session({en,language,reset}:{en:boolean,language:()=>void,reset:()=>voi
  </>}
  <details><summary>{t('Método, limites e privacidade','Method, limits and privacy')}</summary>
  <p>{t('A demonstração compara companhia, número do voo, dígito identificador da etapa (DI), aeroportos na ordem do trajeto e data local da partida. Depois de restaurar a fonte, processe a fila para recuperar os mesmos casos. Os vínculos reaparecem com as revisões feitas antes da falha. Registre novamente a decisão, pois ela é invalidada quando a fonte é suspensa.','The demo matches the airline, flight number, flight leg identifier (DI), airports in route order and local departure date. After restoring the feed, process the queue to recover the same cases. Matches return with the reviews completed before the outage. Record the decision again because pausing the feed clears it.')}</p>
- <p>{t('Os dois casos, os registros de voo e a observação de vento são fictícios. A DEMO-01 calcula os resultados nesta aba sem transmitir suas entradas. Os papéis são simulados e dispensam cadastro. Recarregar a página limpa a sessão. A API da versão 2.1 exige instalação local. O ensaio de recuperação de banco de dados também roda separadamente.','Both cases, the flight records and the wind observation are fictional. DEMO-01 calculates results in this tab without sending your inputs. The simulated roles require no account. Reloading the page clears your session. The version 2.1 API requires local setup. The database recovery exercise also runs separately.')}</p>
+ <p>{t('Os dois casos, os registros de voo e as observações de vento são fictícios. A DEMO-01 calcula os resultados nesta aba sem transmitir suas entradas. Os papéis são simulados e dispensam cadastro. Recarregar a página limpa a sessão. A API da versão 2.1 exige instalação local. O ensaio de recuperação de banco de dados também roda separadamente.','Both cases, the flight records and the wind observations are fictional. DEMO-01 calculates results in this tab without sending your inputs. The simulated roles require no account. Reloading the page clears your session. The version 2.1 API requires local setup. The database recovery exercise also runs separately.')}</p>
  </details></main>
  <footer><div className="ribbon">{colors.map((_,i)=><i key={i}/>)}</div>
  <b>Maria Beatriz Paschoal</b> · {t('Dados sintéticos','Synthetic data')}
- <div className="actions"><a href="../">{t('Investigação de voos 2.1','Flight investigation 2.1')}</a><a href="../demo-01/">DEMO-01 (1.0)</a><a href="../demo-01-v1-1/">DEMO-01 (1.1)</a><a href={source+'/demo'}>{t('Código','Code')}</a>
+ <div className="actions"><a href="../">{t('Investigação de voos 2.1','Flight investigation 2.1')}</a><a href="../demo-01/">DEMO-01 (1.0)</a><a href="../demo-01-v1-1/">DEMO-01 (1.1)</a><a href="../demo-01-v1-2/">DEMO-01 (1.2)</a><a href={source+'/demo'}>{t('Código','Code')}</a>
  <a href={source+'/demo#readme'}>{t('Método e instalação','Method and setup')}</a><a href={source.replace('/tree/','/blob/')+'/CREDITS.md'}>{t('Créditos','Credits')}</a><a href="./licenses.txt">{t('Licenças','Licenses')}</a></div></footer>
  </>
 }

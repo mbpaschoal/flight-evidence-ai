@@ -75,3 +75,13 @@ Maria Beatriz Paschoal solicitou a revisão do primeiro acesso. O Codex ajustou 
 - [GOV.UK, Using moderated usability testing](https://www.gov.uk/service-manual/user-research/using-moderated-usability-testing) and [Nielsen Norman Group, Homepage Design Principles](https://www.nngroup.com/articles/homepage-design-principles/) · purpose and task wording, consulted December 23, 2026.
 - [W3C, WCAG 2.2](https://www.w3.org/TR/2024/REC-WCAG22-20241212/) and [USWDS 3.13.0](https://github.com/uswds/uswds/tree/v3.13.0) · responsive controls and keyboard access.
 - [UK AI Security Institute, Inspect AI](https://github.com/UKGovernmentBEIS/inspect_ai#readme) · purpose before the example, [MIT license](https://github.com/UKGovernmentBEIS/inspect_ai/blob/d482209d573cdde116cc0f28abfb01712e91e80c/LICENSE). [Bundled notices / Avisos dos recursos distribuídos](https://mbpaschoal.github.io/flight-evidence-ai/demo-01-v1-2/licenses.txt).
+
+### DEMO-01 v1.3.0 · Temporal context / Contexto temporal
+
+Codex implemented the weather comparison for this project using fictional reports. The references below informed the design. No code, text or weather data was imported from them.
+
+O Codex implementou a comparação meteorológica com boletins fictícios. As referências orientaram as escolhas, sem incorporação de código, textos ou dados meteorológicos.
+
+- [pandas development team, merge_asof 2.3.3](https://github.com/pandas-dev/pandas/blob/v2.3.3/pandas/core/reshape/merge.py), [BSD-3-Clause](https://github.com/pandas-dev/pandas/blob/v2.3.3/LICENSE) · direction and tolerance / direção e tolerância.
+- [NOAA Aviation Weather Center, METAR](https://aviationweather.gov/help/data/), 2026-12-24 · report times and corrections / horários e correções.
+- [Bundled licenses / Licenças distribuídas](https://mbpaschoal.github.io/flight-evidence-ai/demo-01-v1-3/licenses.txt).

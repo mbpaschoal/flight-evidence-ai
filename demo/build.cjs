@@ -1,11 +1,11 @@
 const fs=require('node:fs'), path=require('node:path')
 process.chdir(path.join(__dirname,'..'))
-const out='dist-demo/demo-01-v1-2/'
+const out='dist-demo/demo-01-v1-3/'
 fs.mkdirSync(out,{recursive:true})
 const {metafile}=require('esbuild').buildSync({entryPoints:['demo/App.tsx'],outfile:out+'demo.js',bundle:true,minify:true,jsx:'automatic',metafile:true,legalComments:'inline'})
 const packages=['react','react-dom','scheduler','@fontsource-variable/public-sans']
 for(const item of Object.keys(metafile.inputs)){
- if(!['demo/App.tsx','demo/Cost.tsx'].includes(item)&&!packages.some(p=>item.startsWith('node_modules/'+p+'/')))throw Error(item)
+ if(!['demo/App.tsx','demo/Cost.tsx','demo/weather.ts'].includes(item)&&!packages.some(p=>item.startsWith('node_modules/'+p+'/')))throw Error(item)
 }
 for(const item of ['demo/index.html','public/mark.svg'])fs.copyFileSync(item,out+path.basename(item))
 fs.copyFileSync('node_modules/@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2',out+'public.woff2')
